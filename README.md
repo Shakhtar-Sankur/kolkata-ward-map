@@ -9,6 +9,7 @@ A free, open map of all 144 wards and 16 boroughs of the Kolkata Municipal Corpo
 - **Ward facts:** area and 2011 Census population, density and literacy for each ward, plus a city-wide density view.
 - **Print:** a one-page ward sheet for any ward.
 - **The notified 209 wards:** search the official Schedule II of 11 September 2026 for the roads that bound each new ward.
+- **[Ward Tracer](https://shakhtar-sankur.github.io/kolkata-ward-map/trace/):** an editor for drawing the 209 new wards on real streets. It drafts each ward automatically from the official text, routes along the named roads, and checks every named road against the drawn line. It also checks for self-crossings and overlaps. A ward counts only once it is marked verified.
 - **Map tech:** vector maps with 3D buildings and light, detailed and dark styles. It installs on a phone like an app and works offline once opened.
 
 This is an independent public map. It is not an official site of the Kolkata Municipal Corporation or the State Election Commission, and for anything legal the Corporation's own records decide.
