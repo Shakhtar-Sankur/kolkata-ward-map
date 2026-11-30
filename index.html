@@ -6,21 +6,35 @@
 <title>Kolkata Ward Map</title>
 <meta name="description" content="Find your Kolkata Municipal Corporation ward and borough on an open, independent map of all 144 wards, with the officially notified 209-ward schedule.">
 <meta name="theme-color" content="#0f5257">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f5257'/%3E%3Cpath d='M18 46V18l14 10 14-10v28l-14-10z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://shakhtar-sankur.github.io/kolkata-ward-map/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kolkata Ward Map">
+<meta property="og:title" content="Kolkata Ward Map">
+<meta property="og:description" content="Find your ward, borough and constituency: all 144 wards of the Kolkata Municipal Corporation, with Census 2011 figures and the notified 209-ward list. English and Bengali.">
+<meta property="og:url" content="https://shakhtar-sankur.github.io/kolkata-ward-map/">
+<meta property="og:image" content="https://shakhtar-sankur.github.io/kolkata-ward-map/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kolkata Ward Map: all 144 wards on a map of Kolkata">
+<meta property="og:locale" content="en_IN">
+<meta property="og:locale:alternate" content="bn_IN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="preload" href="data/wards144.geojson" as="fetch" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
-<body>
+<body class="panel-min">
 <div id="map" role="application" aria-label="Map of Kolkata wards"></div>
 
 <header class="topbar">
   <div class="brand">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14"/><path d="M18 46V18l14 10 14-10v28l-14-10z"/></svg>
+    <img src="logo.svg" alt="" width="34" height="34">
     <div><strong data-t="brand">Kolkata Ward Map</strong><span data-t="sub">144 wards · 16 boroughs</span></div>
   </div>
   <div class="search">
@@ -45,7 +59,7 @@
 </div>
 <div id="legend" class="legend" hidden></div>
 
-<aside class="panel" id="panel" aria-label="Ward details">
+<aside class="panel min" id="panel" aria-label="Ward details">
   <button class="grip" id="grip" aria-label="Expand or collapse panel"><span></span></button>
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="ward" data-t="tWard">Ward</button>
@@ -68,6 +82,7 @@
   </section>
 
   <section class="tab" id="tab-about" role="tabpanel" hidden>
+    <div data-lang="en">
     <p><b>An independent public map.</b> Not an official site of the Kolkata Municipal Corporation or the
       State Election Commission. For anything legal, the Corporation's own records decide.</p>
     <h3>Data</h3>
@@ -90,12 +105,33 @@
       <a href="data/schedule209.json" download>209-ward schedule (JSON)</a>
     </p>
     <p class="muted small">Open source. Made in Kolkata by <a href="https://shakhtar-sankur.github.io" target="_blank" rel="noopener">Sankur Kundu</a>.</p>
+      </div>
+    <div data-lang="bn" hidden>
+    <p><b>একটি স্বাধীন, সর্বজনীন ম্যাপ।</b> এটি কলকাতা পুরসভা বা রাজ্য নির্বাচন কমিশনের সরকারি সাইট নয়। আইনি যে কোনও বিষয়ে পুরসভার নিজস্ব নথিই চূড়ান্ত।</p>
+    <h3>তথ্যসূত্র</h3>
+    <ul class="list">
+      <li><b>১–১৪১ নম্বর ওয়ার্ড:</b> ডেটামিট মিউনিসিপ্যাল স্প্যাশিয়াল ডেটা, ওপেনসিটি/ভারতলাস-এর মাধ্যমে (CC BY-SA 2.5 IN)। পাশাপাশি দুই ওয়ার্ডের সীমানা হুবহু এক রেখায় মেলানো হয়েছে, কোনও ফাঁক বা ওভারল্যাপ নেই; ফলে শহরের প্রতিটি বিন্দু ঠিক একটি ওয়ার্ডে পড়ে। মোট সংশোধন চুলের মতো সরু টুকরো, গোটা শহরে প্রায় ২ হেক্টর।</li>
+      <li><b>১৪২–১৪৪ নম্বর ওয়ার্ড (জোকা):</b> এদের আলাদা সীমানার কোনও উন্মুক্ত ম্যাপ নেই, তাই তিনটিকে একসঙ্গে দেখানো হয়েছে: শহরের সীমানা থেকে ১–১৪১ নম্বর ওয়ার্ড বাদ দিয়ে।</li>
+      <li><b>জনসংখ্যা, ঘনত্ব, সাক্ষরতা:</b> ভারতের জনগণনা ২০১১, প্রতিটি ওয়ার্ডের উইকিপিডিয়া পাতায় উদ্ধৃত। ১৪১টি ওয়ার্ডের যোগফল কলকাতার সরকারি মোট জনসংখ্যা ৪৪,৯৬,৬৯৪-এর সঙ্গে হুবহু মেলে।</li>
+      <li><b>পাড়া, নির্বাচনী কেন্দ্র, থানা ও সীমানার বিবরণ:</b> প্রতিটি ওয়ার্ডের উইকিপিডিয়া পাতা অনুযায়ী।</li>
+      <li><b>রাস্তা, শহরের সীমানা ও জনপরিষেবা:</b> © ওপেনস্ট্রিটম্যাপ অবদানকারীরা (ODbL), ৩০ নভেম্বর ২০২৬-এ নেওয়া। জনপরিষেবার তালিকা কলকাতায় অসম্পূর্ণ।</li>
+      <li><b>২০৯ ওয়ার্ডের তালিকা:</b> ১১ সেপ্টেম্বর ২০২৬-এর রাজ্য সরকারের বিজ্ঞপ্তির পাঠ।</li>
+    </ul>
+    <h3>ডাউনলোড</h3>
+    <p class="dl">
+      <a href="data/wards144.geojson" download>ওয়ার্ড (GeoJSON)</a>
+      <a href="data/boroughs.geojson" download>বরো (GeoJSON)</a>
+      <a href="data/wards144.csv" download>জনগণনা-সহ ওয়ার্ড তালিকা (CSV)</a>
+      <a href="data/schedule209.json" download>২০৯ ওয়ার্ডের তালিকা (JSON)</a>
+    </p>
+    <p class="muted small">ওপেন সোর্স। কলকাতায় তৈরি, <a href="https://shakhtar-sankur.github.io" target="_blank" rel="noopener">শংকর কুণ্ডু</a>।</p>
+    </div>
   </section>
 </aside>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="app.js"></script>
+<script defer src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script defer src="app.js"></script>
 </body>
 </html>

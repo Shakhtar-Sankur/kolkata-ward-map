@@ -35,7 +35,7 @@
       locFail: "Could not get your location", outside: "That place is outside the Kolkata Municipal Corporation area",
       youOutside: "You seem to be outside the Kolkata Municipal Corporation area",
       searching: "Searching…", noRes: "No match in Kolkata", searchDown: "Search is not available right now",
-      wardRange: "Wards run from 1 to 144", kmc: "Kolkata Municipal Corporation", jokaShown: "Joka (shown with wards 142–144)",
+      wardRange: "Wards run from 1 to 144 (1 to 209 in the notified list)", kmc: "Kolkata Municipal Corporation", jokaShown: "Joka (shown with wards 142–144)",
       m3d: "3D buildings", mLight: "Light map", mDetail: "Detailed map", mDark: "Dark map",
       placesOn: "Public places on (zoom in to see)", placesOff: "Public places off",
       densOn: "Population density, 2011 Census", densOff: "Borough colours",
@@ -45,11 +45,12 @@
       none209: (v) => `No boundary in the official list mentions “${v}”. Only the roads that form ward boundaries are listed, not roads inside a ward.`,
       first40: "Showing the first 40. Type more of the name to narrow it down.",
       side: { north: "north", south: "south", east: "east", west: "west" },
-      types: { ward: "Ward", area: "Area", road: "Street", assembly: "Assembly constituency", loksabha: "Lok Sabha constituency", police: "Police station", place: "Place", coord: "Coordinates" },
+      types: { new: "New ward", outside: "Outside the Corporation", ward: "Ward", area: "Area", road: "Street", assembly: "Assembly constituency", loksabha: "Lok Sabha constituency", police: "Police station", place: "Place", coord: "Coordinates" },
       through: { road: "runs through wards", area: "is in wards", assembly: "covers wards", loksabha: "covers wards", police: "serves wards" },
       neighbourhoods: "Neighbourhoods", assembly: "Assembly constituency", loksabha: "Lok Sabha constituency", police: "Police stations",
       bounds: "Boundaries", recent: "Recent", infoNote: "Neighbourhoods, constituencies, police stations and boundaries as given on each ward's Wikipedia page.",
       searchPlaces: "Searching places…", tapWard: "Tap a ward to open it",
+      n209short: "In the notified 209-ward list", outsideShort: "Outside the Kolkata Municipal Corporation",
     },
     bn: {
       brand: "কলকাতা ওয়ার্ড ম্যাপ", sub: "১৪৪টি ওয়ার্ড · ১৬টি বরো", ph: "ঠিকানা, জায়গা বা ওয়ার্ড নম্বর",
@@ -67,7 +68,7 @@
       locFail: "অবস্থান পাওয়া গেল না", outside: "জায়গাটি কলকাতা পুরসভা এলাকার বাইরে",
       youOutside: "আপনি সম্ভবত কলকাতা পুরসভা এলাকার বাইরে আছেন",
       searching: "খোঁজা হচ্ছে…", noRes: "কলকাতায় কিছু পাওয়া গেল না", searchDown: "এখন খোঁজা যাচ্ছে না",
-      wardRange: "ওয়ার্ড নম্বর ১ থেকে ১৪৪", kmc: "কলকাতা পুরসভা", jokaShown: "জোকা (১৪২–১৪৪ একসঙ্গে)",
+      wardRange: "ওয়ার্ড নম্বর ১ থেকে ১৪৪ (বিজ্ঞাপিত তালিকায় ১ থেকে ২০৯)", kmc: "কলকাতা পুরসভা", jokaShown: "জোকা (১৪২–১৪৪ একসঙ্গে)",
       m3d: "থ্রিডি বাড়ি", mLight: "হালকা ম্যাপ", mDetail: "বিস্তারিত ম্যাপ", mDark: "গাঢ় ম্যাপ",
       placesOn: "জনপরিষেবা দেখানো হচ্ছে (জুম করুন)", placesOff: "জনপরিষেবা বন্ধ",
       densOn: "জনঘনত্ব, ২০১১ জনগণনা", densOff: "বরো অনুযায়ী রং",
@@ -77,11 +78,12 @@
       none209: (v) => `সরকারি তালিকায় “${v}” কোনও সীমানায় নেই। শুধু যে রাস্তাগুলি ওয়ার্ডের সীমানা, সেগুলিই তালিকায় আছে।`,
       first40: "প্রথম ৪০টি দেখানো হচ্ছে। আরও লিখে খোঁজ ছোট করুন।",
       side: { north: "উত্তর", south: "দক্ষিণ", east: "পূর্ব", west: "পশ্চিম" },
-      types: { ward: "ওয়ার্ড", area: "এলাকা", road: "রাস্তা", assembly: "বিধানসভা কেন্দ্র", loksabha: "লোকসভা কেন্দ্র", police: "থানা", place: "জায়গা", coord: "স্থানাঙ্ক" },
+      types: { new: "নতুন ওয়ার্ড", outside: "পুরসভার বাইরে", ward: "ওয়ার্ড", area: "এলাকা", road: "রাস্তা", assembly: "বিধানসভা কেন্দ্র", loksabha: "লোকসভা কেন্দ্র", police: "থানা", place: "জায়গা", coord: "স্থানাঙ্ক" },
       through: { road: "এই ওয়ার্ডগুলির মধ্য দিয়ে গেছে", area: "এই ওয়ার্ডগুলিতে", assembly: "অন্তর্ভুক্ত ওয়ার্ড", loksabha: "অন্তর্ভুক্ত ওয়ার্ড", police: "যে ওয়ার্ডগুলিতে পরিষেবা দেয়" },
       neighbourhoods: "পাড়া ও এলাকা", assembly: "বিধানসভা কেন্দ্র", loksabha: "লোকসভা কেন্দ্র", police: "থানা",
       bounds: "সীমানা", recent: "সাম্প্রতিক", infoNote: "পাড়া, নির্বাচনী কেন্দ্র, থানা ও সীমানা: প্রতিটি ওয়ার্ডের উইকিপিডিয়া পাতা অনুযায়ী।",
       searchPlaces: "জায়গা খোঁজা হচ্ছে…", tapWard: "খুলতে একটি ওয়ার্ডে ট্যাপ করুন",
+      n209short: "বিজ্ঞাপিত ২০৯ ওয়ার্ডের তালিকায়", outsideShort: "কলকাতা পুরসভা এলাকার বাইরে",
     },
   };
   let lang = store.get("kwm-lang") || ((navigator.language || "").startsWith("bn") ? "bn" : "en");
@@ -90,10 +92,17 @@
   const num = (x) => (lang === "bn" ? String(x).replace(/\d/g, (d) => BD[d]) : String(x));
   const fmt = (x) => num(Number(x).toLocaleString("en-IN"));
 
+  function bengaliFont() {
+    if (lang !== "bn" || document.getElementById("bnfont")) return;
+    const l = document.createElement("link"); l.id = "bnfont"; l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap";
+    document.head.appendChild(l);
+  }
   function applyLang() {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = lang; bengaliFont();
     document.querySelectorAll("[data-t]").forEach((el) => (el.innerHTML = t(el.dataset.t)));
     document.querySelectorAll("[data-tp]").forEach((el) => (el.placeholder = t(el.dataset.tp)));
+    document.querySelectorAll("[data-lang]").forEach((el) => (el.hidden = el.dataset.lang !== lang));
     $("#lang").textContent = lang === "bn" ? "EN" : "বাংলা";
     $("#lang").setAttribute("aria-label", lang === "bn" ? "Switch to English" : "বাংলায় দেখুন");
     if (map.getLayer("kwm-labels")) map.setLayoutProperty("kwm-labels", "text-field", labelExpr());
@@ -121,8 +130,14 @@
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
   const load = (f) => fetch("data/" + f).then((r) => r.json());
-  const ready = Promise.all(["wards144.geojson","boroughs.geojson","labels.geojson","places.geojson","city.geojson","schedule209.json","search.json","wardinfo.json"]
-    .map(load)).then(([w,b,l,p,c,s,x,i]) => Object.assign(data, { wards:w, boroughs:b, labels:l, places:p, city:c, s209:s, search:x, info:i }));
+  // the map needs only the ward shapes to draw; everything else loads alongside
+  const core = Promise.all(["wards144.geojson","boroughs.geojson","labels.geojson","city.geojson"].map(load))
+    .then(([w,b,l,c]) => Object.assign(data, { wards:w, boroughs:b, labels:l, city:c }));
+  const extra = Promise.all(["places.geojson","schedule209.json","search.json","wardinfo.json"].map(load))
+    .then(([p,s,x,i]) => { Object.assign(data, { places:p, s209:s, search:x, info:i });
+      if (map.getSource("places")) map.getSource("places").setData(p);
+      if (selected != null) renderCard(data.wards.features.find((f) => f.id === selected)); });
+  const ready = Promise.all([core, extra]);
 
   const labelExpr = () => (lang === "bn" ? ["get", "label_bn"] : ["get", "label"]);
   function firstSymbol() { return (map.getStyle().layers.find((l) => l.type === "symbol") || {}).id; }
@@ -142,7 +157,7 @@
     for (const l of map.getStyle().layers) if (l["source-layer"] === "boundary") map.setLayoutProperty(l.id, "visibility", "none");
     const src = (id, d, extra = {}) => { if (!map.getSource(id)) map.addSource(id, { type: "geojson", data: d, ...extra }); };
     src("wards", data.wards, { promoteId: "ward" });
-    src("boroughs", data.boroughs); src("labels", data.labels); src("places", data.places); src("city", data.city);
+    src("boroughs", data.boroughs); src("labels", data.labels); src("places", data.places || { type: "FeatureCollection", features: [] }); src("city", data.city);
 
     map.addLayer({ id: "kwm-city", type: "line", source: "city",
       paint: { "line-color": dark ? "#5cc2bb" : "#0f5257", "line-width": 3, "line-opacity": .55, "line-blur": 1 } }, before);
@@ -179,7 +194,7 @@
     multi.forEach((id) => map.setFeatureState({ source: "wards", id }, { multi: true }));
     set3D(tilted, false);
   }
-  map.on("style.load", () => ready.then(addLayers));
+  map.on("style.load", () => core.then(addLayers));
 
   /* ---------- geometry ---------- */
   function inRing(pt, ring) {
@@ -249,7 +264,7 @@
     const el = $("#ward-card");
     if (!f) { el.className = "empty"; el.innerHTML = `<p class="lead">${t("lead")}</p><p class="muted">${t("leadSub")}</p>`; return; }
     const p = f.properties, col = BCOL[ROMAN.indexOf(p.borough)];
-    const inWard = data.places.features.filter((x) => x.properties.ward === p.ward);
+    const inWard = data.places ? data.places.features.filter((x) => x.properties.ward === p.ward) : [];
     const count = (c) => inWard.filter((x) => x.properties.cat === c).length;
     const bw = data.wards.features.filter((x) => x.properties.borough === p.borough).map((x) => num(x.properties.label));
     const wiki = (n) => `https://en.wikipedia.org/wiki/Ward_No._${n},_Kolkata_Municipal_Corporation`;
@@ -294,7 +309,7 @@
 
   function civic(p) {
     const ids = p.joka ? ["142", "143", "144"] : [String(p.ward)];
-    const infos = ids.map((i) => data.info[i]).filter(Boolean);
+    const infos = data.info ? ids.map((i) => data.info[i]).filter(Boolean) : [];
     if (!infos.length) return "";
     const uniq = (k) => [...new Set(infos.map((x) => x[k]).filter(Boolean))].join("; ");
     const row = (k) => uniq(k) ? `<div class="kv"><span>${t(k)}</span><b>${esc(uniq(k))}</b></div>` : "";
@@ -322,6 +337,9 @@
       w.document.open();
       const rows = [
         [t("borough"), p.borough], ["Area", `${p.area_km2} km²`],
+        ...(() => { const ids = p.joka ? ["142", "143", "144"] : [String(p.ward)], inf = data.info ? ids.map((i) => data.info[i]).filter(Boolean) : [];
+          const u = (k) => [...new Set(inf.map((x) => x[k]).filter(Boolean))].join("; ");
+          return ["neighbourhoods", "assembly", "loksabha", "police"].filter((k) => u(k)).map((k) => [t(k), u(k)]); })(),
         ...(p.pop ? [[`${t("census")}: ${t("pop")}`, Number(p.pop).toLocaleString("en-IN")],
                      [`${t("pop")} ${t("dens")}`, Number(p.density).toLocaleString("en-IN")],
                      [t("lit"), p.literacy ? p.literacy + "%" : "—"]] : []),
@@ -420,85 +438,160 @@
     }, () => toast(t("locFail")), { enableHighAccuracy: true, timeout: 12000 });
   };
 
-  /* ---------- search: instant local index + places ---------- */
+  /* ---------- search: one ranked list from the local index (instant) and places (online) ---------- */
   const q = $("#q"), list = $("#suggest");
-  let items = [], active = -1, timer, seq = 0, pendingPick = false;
+  let items = [], active = -1, timer, seq = 0, pendingPick = false, lastLocal = [], placesBusy = false;
+  const BN = /[ঀ-৿]/;
   const normQ = (v) => v.toLowerCase().replace(/[০-৯]/g, (d) => BD.indexOf(d)).replace(/[^a-z0-9ঀ-৿ .,-]+/g, " ").replace(/\s+/g, " ").trim();
   const tri = (s) => { const g = new Set(), x = `  ${s} `; for (let i = 0; i < x.length - 2; i++) g.add(x.slice(i, i + 3)); return g; };
   function sim(a, b) { const A = tri(a), B = tri(b); let n = 0; A.forEach((g) => B.has(g) && n++); return (2 * n) / (A.size + B.size); }
+
+  // Bengali script → Latin sounds, then one phonetic key for both scripts (বালিগঞ্জ ≈ Ballygunge)
+  const BV = { "অ": "a", "আ": "a", "ই": "i", "ঈ": "i", "উ": "u", "ঊ": "u", "ঋ": "ri", "এ": "e", "ঐ": "oi", "ও": "o", "ঔ": "ou" };
+  const BS = { "া": "a", "ি": "i", "ী": "i", "ু": "u", "ূ": "u", "ৃ": "ri", "ে": "e", "ৈ": "oi", "ো": "o", "ৌ": "ou" };
+  const BC = { "ক": "k", "খ": "kh", "গ": "g", "ঘ": "gh", "ঙ": "ng", "চ": "ch", "ছ": "chh", "জ": "j", "ঝ": "jh", "ঞ": "n", "ট": "t", "ঠ": "th", "ড": "d", "ঢ": "dh", "ণ": "n",
+    "ত": "t", "থ": "th", "দ": "d", "ধ": "dh", "ন": "n", "প": "p", "ফ": "ph", "ব": "b", "ভ": "bh", "ম": "m", "য": "j", "র": "r", "ল": "l", "শ": "sh", "ষ": "sh", "স": "s", "হ": "h",
+    "\u09DC": "r", "\u09DD": "rh", "\u09DF": "y", "ৎ": "t", "ং": "ng", "ঃ": "h", "ঁ": "n" };
+  function translit(str) {
+    let out = "";
+    // ড় ঢ় য় can arrive as one character or as letter + nukta; read both the same way
+    const cs = [...str.normalize("NFC").replace(/\u09A1\u09BC/g, "\u09DC").replace(/\u09A2\u09BC/g, "\u09DD").replace(/\u09AF\u09BC/g, "\u09DF")];
+    for (let i = 0; i < cs.length; i++) {
+      const c = cs[i], nx = cs[i + 1];
+      if (BV[c]) out += BV[c];
+      else if (BS[c]) out += BS[c];
+      else if (cs[i - 1] === "্" && (c === "য" || c === "ব")) { /* ya-phala, ba-phala: no sound of their own */ }
+      else if (BC[c]) { out += BC[c];
+        const consonant = !"ংঃঁৎ".includes(c);
+        const wordEnd = !nx || /[\s,.-]/.test(nx);
+        if (consonant && nx !== "্" && !BS[nx] && !wordEnd) out += "o"; }
+      else if (c === "্") { /* no vowel */ }
+      else out += c;
+    }
+    return out;
+  }
+  function phon(s) {
+    s = (BN.test(s) ? translit(s) : s).toLowerCase();
+    s = s.replace(/ph/g, "f").replace(/[vw]/g, "b").replace(/q/g, "k").replace(/x/g, "ks").replace(/z/g, "j")
+      .replace(/c(?=[eiy])/g, "s").replace(/ch+/g, "c").replace(/c/g, "k").replace(/sh/g, "s")
+      .replace(/([bdgjkpt])h/g, "$1").replace(/ge\b/g, "j").replace(/[^a-z ]/g, "")
+      .replace(/[aeiouy]+/g, "a").replace(/(.)\1+/g, "$1");
+    return s.trim();
+  }
+  const INTENT = [
+    [/\b(police|thana|ps|police station)\b|থানা/g, "police", 30],
+    [/\b(assembly|vidhan ?sabha|constituency|ac)\b|বিধানসভা/g, "assembly", 25],
+    [/\b(lok ?sabha|parliament)\b|লোকসভা/g, "loksabha", 25],
+    [/\b(road|rd|street|st|lane|sarani|avenue)\b/g, "road", 8],
+  ];
   const BOOST = { area: 7, assembly: 5, loksabha: 5, road: 3, police: 2 };
   function localSearch(v) {
-    const qq = normQ(v); if (qq.length < 2) return [];
-    const toks = qq.split(" ");
-    const out = [];
-    for (const [name, type, wards] of data.search) {
-      const n = name.toLowerCase(); let sc = 0;
-      if (n === qq) sc = 100; else if (n.startsWith(qq)) sc = 85; else if (n.includes(" " + qq) || n.includes(qq)) sc = 65;
-      else if (toks.every((tk) => n.includes(tk))) sc = 55;
-      else if (qq.length >= 4) { const words = n.split(" "), k = toks.length; let best = sim(qq, n);
-        for (let i = 0; i + k <= words.length; i++) best = Math.max(best, sim(qq, words.slice(i, i + k).join(" ")));
-        if (best > .55) sc = 20 + best * 30; }
-      if (sc) out.push({ sc: sc + BOOST[type] - Math.min(5, n.length / 12), title: name, type, wards, sub: `${t("types")[type]} · ${t("ward")} ${wards.slice(0, 10).map((w) => num(w === 142 ? "142–144" : w)).join(", ")}${wards.length > 10 ? ` … (${num(wards.length)})` : ""}` });
+    let qq = normQ(v), want = null, wantBoost = 0;
+    for (const [re, type, bo] of INTENT) if (qq.match(re)) { want = type; wantBoost = bo; if (type !== "road") qq = qq.replace(re, " ").replace(/\s+/g, " ").trim(); break; }
+    if (qq.length < 2) return [];
+    const bengali = BN.test(qq), toks = qq.split(" "), pq = phon(qq), out = [];
+    for (const e of data.search) {
+      const [name, type, wards] = e, n = name.toLowerCase(); let sc = 0;
+      if (!bengali) {
+        if (n === qq) sc = 100; else if (n.startsWith(qq)) sc = 86; else if (n.includes(qq)) sc = 66;
+        else if (toks.every((tk) => n.includes(tk))) sc = 56;
+      }
+      if (!sc && qq.length >= 3 && pq.length >= 3) {
+        e.p = e.p || phon(n);
+        if (e.p.length < 3) continue;
+        e.k = e.k ?? e.p.replace(/a/g, "");
+        const pk = pq.replace(/a/g, "");
+        if (e.p === pq) sc = 82;
+        else if (pk.length >= 3 && e.k === pk) sc = 78;
+        else { const words = e.p.split(" "), k = pq.split(" ").length; let best = sim(pq, e.p);
+          for (let i = 0; i + k <= words.length; i++) best = Math.max(best, sim(pq, words.slice(i, i + k).join(" ")));
+          if (!bengali) best = Math.max(best, sim(qq, n));
+          if (best > .58) sc = 25 + best * 55; }
+      }
+      if (!sc) continue;
+      sc += BOOST[type] - Math.min(5, n.length / 12) + (type === want ? wantBoost : 0);
+      out.push({ sc, title: name, type, wards, sub: `${t("types")[type]} · ${t("ward")} ${wards.slice(0, 10).map((w) => num(w === 142 ? "142–144" : w)).join(", ")}${wards.length > 10 ? ` … (${num(wards.length)})` : ""}` });
     }
-    return out.sort((a, b) => b.sc - a.sc).slice(0, 8);
+    return out.sort((a, b) => b.sc - a.sc).slice(0, 7);
   }
   function quick(v) {
-    const raw = v.trim().replace(/[০-৯]/g, (d) => BD.indexOf(d));
-    if (/^\d{1,3}$/.test(raw)) { const n = +raw;
-      return n >= 1 && n <= 144 ? [{ title: `${t("ward")} ${num(n)}`, sub: n >= 142 ? t("jokaShown") : t("kmc"), ward: n >= 142 ? 142 : n, type: "ward" }] : [{ title: t("wardRange") }]; }
+    const raw = v.trim().replace(/[০-৯]/g, (d) => BD.indexOf(d)).replace(/^(ward|ওয়ার্ড)\s*(no\.?)?\s*/i, "");
+    if (/^\d{1,3}$/.test(raw)) {
+      const n = +raw, out = [];
+      if (n >= 1 && n <= 144) out.push({ sc: 100, title: `${t("ward")} ${num(n)}`, sub: n >= 142 ? t("jokaShown") : t("kmc"), ward: n >= 142 ? 142 : n, type: "ward" });
+      if (n >= 1 && n <= 209) out.push({ sc: 90, title: `${t("newWard")} ${num(n)}`, sub: t("n209short"), new209: n, type: "new" });
+      return out.length ? out : [{ title: t("wardRange") }];
+    }
+    if (/^7\d{5}$/.test(raw)) return "pin";
     const m = raw.match(/^\s*(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)\s*$/);
     if (m) { let a = +m[1], b = +m[2]; if (a > 80) [a, b] = [b, a];
-      return [{ title: `${a.toFixed(5)}, ${b.toFixed(5)}`, sub: t("types").coord, pt: [b, a], type: "coord" }]; }
+      return [{ sc: 100, title: `${a.toFixed(5)}, ${b.toFixed(5)}`, sub: t("types").coord, pt: [b, a], type: "coord" }]; }
     return null;
   }
-  function render(arr) {
-    items = arr.filter((x) => x.ward || x.pt || x.wards); active = -1;
+  function render(arr, busy) {
+    items = arr.filter((x) => x.ward || x.pt || x.wards || x.new209); active = -1;
     list.innerHTML = arr.map((it) => {
       if (it.head) return `<li class="head" aria-disabled="true">${esc(it.head)}</li>`;
       const i = items.indexOf(it);
       return `<li role="option" ${i < 0 ? 'aria-disabled="true"' : `data-i="${i}"`}><span class="ti t-${it.type || "x"}"></span>${esc(it.title)}<small>${esc(it.sub || "")}</small></li>`;
-    }).join("");
-    list.hidden = !arr.length;
-    if (pendingPick && items.length) { pendingPick = false; pick(items[0]); }
+    }).join("") + (busy ? `<li class="head" aria-disabled="true">${esc(t("searchPlaces"))}</li>` : "");
+    list.hidden = !arr.length && !busy;
+    if (pendingPick && !busy && items.length) { pendingPick = false; pick(items[0]); }
   }
   function remember(it) {
     try { const r = JSON.parse(store.get("kwm-recent") || "[]").filter((x) => x.title !== it.title);
-      r.unshift({ title: it.title, sub: it.sub, ward: it.ward, pt: it.pt, wards: it.wards, type: it.type }); store.set("kwm-recent", JSON.stringify(r.slice(0, 6))); } catch {}
+      r.unshift({ title: it.title, sub: it.sub, ward: it.ward, pt: it.pt, wards: it.wards, type: it.type, new209: it.new209, outside: it.outside });
+      store.set("kwm-recent", JSON.stringify(r.slice(0, 6))); } catch {}
   }
   function showRecent() {
     let r = []; try { r = JSON.parse(store.get("kwm-recent") || "[]"); } catch {}
     if (r.length && !q.value.trim()) render([{ head: t("recent") }, ...r]);
   }
   function pick(it) {
-    seq++; clearTimeout(timer); pendingPick = false;
+    seq++; clearTimeout(timer); pendingPick = false; placesBusy = false;
     list.hidden = true; q.blur(); remember(it);
+    if (it.new209) { showTab("new"); $("#q209").value = String(it.new209); render209(String(it.new209)); $("#panel").classList.remove("min"); syncTools(); return; }
     if (it.ward) { const f = data.wards.features.find((x) => x.properties.ward === it.ward); if (f) select(f); return; }
     if (it.wards) { if (it.wards.length === 1) { select(data.wards.features.find((f) => f.id === it.wards[0])); return; } selectMany(it); return; }
     const f = wardAt(it.pt);
-    if (f) select(f, { point: it.pt }); else { toast(t("outside")); map.flyTo({ center: it.pt, zoom: 14 }); }
+    if (f) select(f, { point: it.pt });
+    else { toast(`${it.title}: ${t("outside")}`); if (marker) marker.remove(); marker = new maplibregl.Marker({ color: "#888" }).setLngLat(it.pt).addTo(map); map.flyTo({ center: it.pt, zoom: 14 }); }
   }
   list.addEventListener("mousedown", (e) => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); pick(items[+li.dataset.i]); } });
-  async function places(v, local) {
-    const my = ++seq;
+  function placeScore(name, qq) {
+    const n = name.toLowerCase();
+    return n === qq ? 97 : n.startsWith(qq) ? 84 : n.includes(qq) ? 72 : sim(qq, n) > .5 ? 60 : 48;
+  }
+  async function places(v, pin) {
+    const my = ++seq; placesBusy = true;
+    const qq = normQ(v);
     try {
-      const u = `https://photon.komoot.io/api/?q=${encodeURIComponent(v)}&limit=7&lang=en&bbox=${BBOX.join(",")}&lat=22.55&lon=88.36`;
+      const u = `https://photon.komoot.io/api/?q=${encodeURIComponent(v)}&limit=8&lang=en&lat=22.55&lon=88.36&bbox=88.1,22.3,88.6,22.8`;
       const r = await (await fetch(u)).json();
       if (my !== seq) return;
-      const seen = new Set(local.map((x) => x.title.toLowerCase()));
-      const res = r.features.filter((f) => wardAt(f.geometry.coordinates)).map((f) => {
-        const pr = f.properties, w = wardAt(f.geometry.coordinates).properties;
-        return { pt: f.geometry.coordinates, type: "place", title: pr.name || pr.street || v,
-          sub: [pr.street && pr.name !== pr.street ? pr.street : "", pr.district || pr.locality, `${t("ward")} ${num(w.label)}`].filter(Boolean).join(" · ") };
-      }).filter((x) => !seen.has(x.title.toLowerCase()));
-      const all = [...local, ...(res.length ? [{ head: t("types").place }, ...res] : [])];
+      const seen = new Set(lastLocal.map((x) => x.title.toLowerCase()));
+      const res = [];
+      for (const f of r.features) {
+        const pr = f.properties, c = f.geometry.coordinates, w = wardAt(c), name = pr.name || pr.street || v;
+        if (seen.has(name.toLowerCase())) continue; seen.add(name.toLowerCase());
+        const where = [pr.street && pr.name !== pr.street ? pr.street : "", pr.district || pr.locality || pr.city].filter(Boolean).join(" · ");
+        if (pin && pr.postcode && !qq.startsWith(String(pr.postcode))) continue;
+        res.push(w ? { sc: pin ? 90 : placeScore(name, qq), pt: c, type: "place", title: pin ? `PIN ${pr.postcode} · ${name}` : name, sub: [where, `${t("ward")} ${num(w.properties.label)}`].filter(Boolean).join(" · ") }
+                   : { sc: placeScore(name, qq) - 25, pt: c, type: "outside", outside: true, title: name, sub: [where, t("outsideShort")].filter(Boolean).join(" · ") });
+      }
+      placesBusy = false;
+      const all = [...lastLocal, ...res].sort((a, b) => b.sc - a.sc).slice(0, 10);
       render(all.length ? all : [{ title: t("noRes") }]);
-    } catch { if (my === seq) render(local.length ? local : [{ title: t("searchDown") }]); }
+    } catch { if (my === seq) { placesBusy = false; render(lastLocal.length ? lastLocal : [{ title: t("searchDown") }]); } }
   }
   function runSearch(v) {
-    const qk = quick(v); if (qk) { seq++; return render(qk); }
-    const local = localSearch(v);
-    render([...local, ...(v.trim().length >= 3 ? [{ head: t("searchPlaces") }] : [])]);
-    if (v.trim().length >= 3) { clearTimeout(timer); timer = setTimeout(() => places(v.trim(), local), 220); }
+    const qk = quick(v);
+    if (qk === "pin") { lastLocal = []; render([], true); clearTimeout(timer); timer = setTimeout(() => places(v.trim() + " Kolkata", true), 150); return; }
+    if (qk) { seq++; placesBusy = false; return render(qk); }
+    lastLocal = localSearch(v);
+    const online = v.trim().length >= 3;
+    render(lastLocal, online);
+    if (online) { clearTimeout(timer); timer = setTimeout(() => places(v.trim()), 200); }
   }
   q.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -507,11 +600,13 @@
       list.querySelectorAll("li[data-i]").forEach((li) => li.setAttribute("aria-selected", +li.dataset.i === active));
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (items.length) pick(items[Math.max(active, 0)]);
-      else if (q.value.trim().length >= 3) { pendingPick = true; places(q.value.trim(), []); }
+      if (active >= 0) return pick(items[active]);
+      const strong = items.length && (items[0].sc || 0) >= 80;
+      if (strong || (items.length && !placesBusy)) pick(items[0]);
+      else if (q.value.trim().length >= 2) { pendingPick = true; if (!placesBusy) ready.then(() => runSearch(q.value)); }
     } else if (e.key === "Escape") list.hidden = true;
   });
-  q.addEventListener("input", () => { pendingPick = false; const v = q.value; if (!v.trim()) { seq++; render([]); showRecent(); return; } ready.then(() => runSearch(v)); });
+  q.addEventListener("input", () => { pendingPick = false; const v = q.value; if (!v.trim()) { seq++; placesBusy = false; render([]); showRecent(); return; } ready.then(() => runSearch(v)); });
   q.addEventListener("focus", () => ready.then(showRecent));
   document.addEventListener("click", (e) => { if (!e.target.closest(".search")) list.hidden = true; });
 
@@ -545,10 +640,10 @@
   document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { showTab(b.dataset.tab); $("#panel").classList.remove("min"); syncTools(); }));
   $("#grip").onclick = () => { $("#panel").classList.toggle("min"); syncTools(); };
   function syncTools() { document.body.classList.toggle("panel-min", $("#panel").classList.contains("min")); }
-  if (innerWidth <= 760 && !location.hash) { $("#panel").classList.add("min"); syncTools(); }
+  if (innerWidth > 760) { $("#panel").classList.remove("min"); syncTools(); }
 
   /* ---------- start ---------- */
-  ready.then(() => {
+  core.then(() => {
     applyLang();
     const m = location.hash.match(/ward=(\d+)/);
     if (m) {

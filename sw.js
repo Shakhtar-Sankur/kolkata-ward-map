@@ -1,6 +1,6 @@
 /* Offline cache for the app shell and ward data. Map tiles stay online-only. */
-const CACHE = "kwm-v4";
-const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest",
+const CACHE = "kwm-v8";
+const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "logo.svg", "icon-192.png",
   "data/wards144.geojson", "data/boroughs.geojson", "data/labels.geojson", "data/places.geojson",
   "data/city.geojson", "data/schedule209.json", "data/search.json", "data/wardinfo.json"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));

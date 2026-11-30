@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /trace/
+Sitemap: https://shakhtar-sankur.github.io/kolkata-ward-map/sitemap.xml

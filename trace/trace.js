@@ -4,6 +4,7 @@
   const $ = (s) => document.querySelector(s);
   const SIDES = ["north", "east", "south", "west"];
   const SCOL = { north: "#2563eb", east: "#16a34a", south: "#dc2626", west: "#ea580c" };
+  const TCOL = { north: "#1d4ed8", east: "#15803d", south: "#b91c1c", west: "#c2410c" };  // darker shades for text
   const KEY = "kwm-trace-v1";
   const K = 111320, COS = Math.cos((22.55 * Math.PI) / 180);
   const REGION_M = 3600;  // routing stays within this distance of the ward
@@ -20,7 +21,12 @@
 
   /* ---------- network ---------- */
   async function loadNet() {
-    const buf = await (await fetch("data/net.bin")).arrayBuffer();
+    // compressed download (4 MB instead of 9 MB), unpacked in the browser; plain file for older browsers
+    let buf;
+    if ("DecompressionStream" in window) {
+      const r = await fetch("data/net.bin.gz");
+      buf = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    } else buf = await (await fetch("data/net.bin")).arrayBuffer();
     const [NN, NE, NP, NW] = new Int32Array(buf, 0, 4);
     let o = 16;
     const nodes = new Int32Array(buf, o, NN * 2); o += NN * 8;
@@ -297,7 +303,7 @@
     const s = sched[cur] || {}, h = hints[cur], st = status(cur);
     const blocks = SIDES.map((sd) => {
       const items = h ? h.sides[sd] || [] : [];
-      return `<div class="side-block" style="border-left:4px solid ${SCOL[sd]}"><b style="color:${SCOL[sd]}">${sd}</b>
+      return `<div class="side-block" style="border-left:4px solid ${SCOL[sd]}"><b style="color:${TCOL[sd]}">${sd}</b>
         <div class="raw">${esc(s[sd] || "—")}</div>
         ${items.map((it, k) => `<span class="chip ${it.edges.length ? "ok" : it.status === "unmappable" ? "other" : "miss"}" data-k="${sd}:${k}" data-sd="${sd}" data-i="${k}"
           title="${it.edges.length ? "Found in OpenStreetMap: click to zoom" : it.status === "unmappable" ? "A mouza line, plot or description: trace it by eye" : "Not in OpenStreetMap near this ward: trace it by eye"}">${esc(it.name)}</span>`).join("")}

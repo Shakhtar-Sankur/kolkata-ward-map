@@ -26,8 +26,8 @@ button{font:inherit;color:inherit}
 .topbar>*{pointer-events:auto}
 .brand{display:flex;gap:10px;align-items:center;background:var(--panel);backdrop-filter:blur(10px);
   padding:8px 14px 8px 8px;border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line)}
-.brand svg{width:34px;height:34px;flex:none}
-.brand svg rect{fill:var(--accent)} .brand svg path{fill:none;stroke:var(--accent-ink);stroke-width:4;stroke-linejoin:round}
+.brand img{width:34px;height:34px;flex:none;display:block}
+
 .brand strong{display:block;font-size:15px;letter-spacing:.01em}
 .brand span{display:block;font-size:12px;color:var(--muted)}
 .search{position:relative;flex:0 1 420px;display:flex;align-items:center;background:var(--panel);backdrop-filter:blur(10px);
@@ -97,7 +97,7 @@ mark{background:#ffe08a;color:#1a1a1a;border-radius:3px;padding:0 2px}
 @media (max-width:760px){
   .topbar{top:8px;left:8px;right:8px;flex-direction:column;align-items:stretch;gap:8px}
   .brand{align-self:flex-start;padding:6px 12px 6px 6px}
-  .brand svg{width:28px;height:28px}
+  .brand img{width:28px;height:28px}
   .search{flex:none}
   .tools{top:auto;bottom:calc(46vh + 12px);right:8px}
   .panel{left:0;right:0;bottom:0;top:auto;width:auto;height:46vh;border-radius:18px 18px 0 0;transition:height .25s}
@@ -131,3 +131,5 @@ mark{background:#ffe08a;color:#1a1a1a;border-radius:3px;padding:0 2px}
 #suggest li .ti{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--muted);vertical-align:1px}
 #suggest .t-ward{background:#0f5257}#suggest .t-area{background:#2ca58d}#suggest .t-road{background:#e8743b}
 #suggest .t-assembly,#suggest .t-loksabha{background:#8e6cc2}#suggest .t-police{background:#2f2f8f}#suggest .t-place{background:#d1495b}#suggest .t-coord{background:#666}
+#suggest .t-new{background:#b07d2b}#suggest .t-outside{background:#aaa}
+@media (max-width:760px){.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{display:none}}
