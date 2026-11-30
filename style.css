@@ -117,3 +117,17 @@ mark{background:#ffe08a;color:#1a1a1a;border-radius:3px;padding:0 2px}
 .legend .ramp i{flex:1;height:10px}
 .legend .ends{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px}
 @media (max-width:760px){.legend{top:auto;bottom:calc(46vh + 12px);right:64px;width:200px} body.panel-min .legend{bottom:130px}}
+
+.kicker{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.big{font-size:24px;line-height:1.15;margin:2px 0 8px}
+.wardchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.wchip{border:1px solid var(--line);background:var(--panel-solid);border-radius:10px;padding:6px 10px;font-weight:700;cursor:pointer;min-width:44px}
+.wchip:hover{background:var(--chip)}
+.civic{display:grid;gap:6px;margin:12px 0 6px}
+.kv{display:grid;grid-template-columns:118px 1fr;gap:8px;font-size:13.5px}
+.kv span{color:var(--muted)}
+.bounds summary{cursor:pointer;color:var(--accent);font-size:13.5px;margin:4px 0}
+#suggest li.head{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 10px 2px;cursor:default;background:none}
+#suggest li .ti{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--muted);vertical-align:1px}
+#suggest .t-ward{background:#0f5257}#suggest .t-area{background:#2ca58d}#suggest .t-road{background:#e8743b}
+#suggest .t-assembly,#suggest .t-loksabha{background:#8e6cc2}#suggest .t-police{background:#2f2f8f}#suggest .t-place{background:#d1495b}#suggest .t-coord{background:#666}

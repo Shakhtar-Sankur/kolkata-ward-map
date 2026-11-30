@@ -1,5 +1,6 @@
 """Build the data files for the Kolkata Ward Map (current 144 wards)."""
 import json, math, re, html, os, csv
+import numpy as np
 from shapely.geometry import shape, mapping, LineString, Point
 from shapely.ops import polygonize, unary_union
 from shapely import set_precision
@@ -46,8 +47,81 @@ for n in sorted(wards):
     wards[n] = g.buffer(0)
 joka = joka.difference(taken).buffer(0)
 
-# ---- checks ----
 report = {}
+# ---- fill the hair-thin gaps between wards: each gap goes to the neighbour it shares most edge with ----
+import shapely
+parts = dict(wards); parts[142] = joka
+domain = unary_union([city] + list(parts.values()))
+gaps = domain.difference(unary_union(list(parts.values())))
+filled = 0
+for gp in getattr(gaps, "geoms", [gaps]):
+    if gp.is_empty or gp.area == 0: continue
+    halo = gp.buffer(0.00002)
+    best = max(parts, key=lambda n: parts[n].intersection(halo).area)
+    if parts[best].intersection(halo).area > 0:
+        parts[best] = parts[best].union(gp).buffer(0); filled += 1
+# drop crumbs (pieces under 50 m²) that the source left as separate islands
+for n, g in parts.items():
+    if g.geom_type == "MultiPolygon":
+        big = [x for x in g.geoms if x.area * KM2 * 1e6 > 50]
+        rest = [x for x in g.geoms if x.area * KM2 * 1e6 <= 50]
+        if rest and big:
+            parts[n] = shapely.MultiPolygon(big) if len(big) > 1 else big[0]
+            for r in rest:
+                halo = r.buffer(0.00002)
+                nb = max((m for m in parts if m != n), key=lambda m: parts[m].intersection(halo).area)
+                parts[nb] = parts[nb].union(r).buffer(0)
+# rebuild as one planar network: every ward is assembled from the same faces, so neighbours share
+# identical edges by construction (no doubled lines, no slivers)
+from shapely.ops import polygonize
+from shapely.strtree import STRtree
+snapped = {n: shapely.set_precision(g, 2e-7) for n, g in parts.items()}
+faces = list(polygonize(unary_union([g.boundary for g in snapped.values()])))
+keys = list(snapped); ptree = STRtree([snapped[k] for k in keys])
+owned = {k: [] for k in keys}
+for fc in faces:
+    rp = fc.representative_point()
+    hits = [keys[i] for i in ptree.query(rp) if snapped[keys[i]].covers(rp)]
+    if not hits:
+        cands = [keys[i] for i in ptree.query(fc.buffer(0.00002))]
+        if not cands: continue
+        hits = [max(cands, key=lambda k: snapped[k].intersection(fc.buffer(0.00002)).area)]
+    owned[hits[0]].append(fc)
+for k in keys:
+    if owned[k]: parts[k] = unary_union(owned[k])
+# crumbs (< 200 m²) detached from their ward join the neighbour they share the longest edge with
+for _ in range(3):
+    for k in keys:
+        g = parts[k]
+        if g.geom_type != "MultiPolygon": continue
+        pcs = sorted(g.geoms, key=lambda x: -x.area)
+        keep, crumbs = [pcs[0]] + [x for x in pcs[1:] if x.area * KM2 * 1e6 >= 200], [x for x in pcs[1:] if x.area * KM2 * 1e6 < 200]
+        if not crumbs: continue
+        parts[k] = unary_union(keep)
+        for c in crumbs:
+            halo = c.buffer(0.00003)
+            score = {m: (parts[m].boundary.intersection(c.boundary).length, parts[m].intersection(halo).area)
+                     for m in keys if m != k}
+            nb = max(score, key=score.get)
+            if score[nb] == (0, 0):
+                if c.area * KM2 * 1e6 >= 10: parts[k] = unary_union([parts[k], c])  # under 10 m² on the outer edge: dropped
+                continue
+            parts[nb] = unary_union([parts[nb], c])
+report["faces"] = len(faces)
+report["coverage_valid_before_simplify"] = bool(shapely.coverage_is_valid([parts[n] for n in sorted(parts)]))
+# seamless simplification: shared edges stay identical between neighbours
+order = sorted(parts)
+simp = shapely.coverage_simplify([parts[n] for n in order], tolerance=0.000015)
+report["coverage_valid"] = bool(shapely.coverage_is_valid(simp))
+simp = list(simp)  # full precision keeps shared edges identical
+report["coverage_valid_after_rounding"] = bool(shapely.coverage_is_valid(simp))
+report["gaps_filled"] = filled
+CLEAN = dict(zip(order, simp))
+for n in wards: wards[n] = parts[n]
+joka = parts[142]
+
+# ---- checks ----
+
 allw = list(wards.items())
 ov = 0.0
 for i in range(len(allw)):
@@ -72,11 +146,11 @@ for n, g in sorted(wards.items()):
     out.append({"type": "Feature", "id": n,
                 "properties": {"ward": n, "label": str(n), "borough": borough[n],
                                "area_km2": round(g.area * KM2, 2)},
-                "geometry": mapping(clean(g))})
+                "geometry": mapping(CLEAN[n])})
 out.append({"type": "Feature", "id": 142,
             "properties": {"ward": 142, "label": "142–144", "wards": [142, 143, 144], "borough": "XVI",
                            "area_km2": round(joka.area * KM2, 2), "joka": True},
-            "geometry": mapping(clean(joka))})
+            "geometry": mapping(CLEAN[142])})
 # ---- 2011 Census (from ward pages citing the Census PCA) ----
 BD = "০১২৩৪৫৬৭৮৯"
 cen_path = os.path.join(os.path.dirname(__file__), "census.json")
@@ -117,10 +191,9 @@ json.dump({"type": "FeatureCollection", "features": lab}, open(os.path.join(OUT,
 # boroughs
 bf = []
 for rom in dict.fromkeys(borough[n] for n in range(1, 145)):
-    parts = [wards[n] for n in range(1, 142) if borough[n] == rom] + ([joka] if rom == "XVI" else [])
-    g = unary_union([p.buffer(0.00003) for p in parts]).buffer(-0.00003)
+    g = unary_union([CLEAN[n] for n in range(1, 143) if borough.get(n) == rom or (n == 142 and rom == "XVI")])
     bf.append({"type": "Feature", "properties": {"borough": rom,
-               "wards": [n for n in range(1, 145) if borough[n] == rom]}, "geometry": mapping(clean(g, 0.00003))})
+               "wards": [n for n in range(1, 145) if borough[n] == rom]}, "geometry": mapping(g)})
 json.dump({"type": "FeatureCollection", "features": bf}, open(os.path.join(OUT, "boroughs.geojson"), "w"),
           separators=(",", ":"))
 

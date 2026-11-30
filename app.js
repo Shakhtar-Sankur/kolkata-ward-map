@@ -45,6 +45,11 @@
       none209: (v) => `No boundary in the official list mentions “${v}”. Only the roads that form ward boundaries are listed, not roads inside a ward.`,
       first40: "Showing the first 40. Type more of the name to narrow it down.",
       side: { north: "north", south: "south", east: "east", west: "west" },
+      types: { ward: "Ward", area: "Area", road: "Street", assembly: "Assembly constituency", loksabha: "Lok Sabha constituency", police: "Police station", place: "Place", coord: "Coordinates" },
+      through: { road: "runs through wards", area: "is in wards", assembly: "covers wards", loksabha: "covers wards", police: "serves wards" },
+      neighbourhoods: "Neighbourhoods", assembly: "Assembly constituency", loksabha: "Lok Sabha constituency", police: "Police stations",
+      bounds: "Boundaries", recent: "Recent", infoNote: "Neighbourhoods, constituencies, police stations and boundaries as given on each ward's Wikipedia page.",
+      searchPlaces: "Searching places…", tapWard: "Tap a ward to open it",
     },
     bn: {
       brand: "কলকাতা ওয়ার্ড ম্যাপ", sub: "১৪৪টি ওয়ার্ড · ১৬টি বরো", ph: "ঠিকানা, জায়গা বা ওয়ার্ড নম্বর",
@@ -72,6 +77,11 @@
       none209: (v) => `সরকারি তালিকায় “${v}” কোনও সীমানায় নেই। শুধু যে রাস্তাগুলি ওয়ার্ডের সীমানা, সেগুলিই তালিকায় আছে।`,
       first40: "প্রথম ৪০টি দেখানো হচ্ছে। আরও লিখে খোঁজ ছোট করুন।",
       side: { north: "উত্তর", south: "দক্ষিণ", east: "পূর্ব", west: "পশ্চিম" },
+      types: { ward: "ওয়ার্ড", area: "এলাকা", road: "রাস্তা", assembly: "বিধানসভা কেন্দ্র", loksabha: "লোকসভা কেন্দ্র", police: "থানা", place: "জায়গা", coord: "স্থানাঙ্ক" },
+      through: { road: "এই ওয়ার্ডগুলির মধ্য দিয়ে গেছে", area: "এই ওয়ার্ডগুলিতে", assembly: "অন্তর্ভুক্ত ওয়ার্ড", loksabha: "অন্তর্ভুক্ত ওয়ার্ড", police: "যে ওয়ার্ডগুলিতে পরিষেবা দেয়" },
+      neighbourhoods: "পাড়া ও এলাকা", assembly: "বিধানসভা কেন্দ্র", loksabha: "লোকসভা কেন্দ্র", police: "থানা",
+      bounds: "সীমানা", recent: "সাম্প্রতিক", infoNote: "পাড়া, নির্বাচনী কেন্দ্র, থানা ও সীমানা: প্রতিটি ওয়ার্ডের উইকিপিডিয়া পাতা অনুযায়ী।",
+      searchPlaces: "জায়গা খোঁজা হচ্ছে…", tapWard: "খুলতে একটি ওয়ার্ডে ট্যাপ করুন",
     },
   };
   let lang = store.get("kwm-lang") || ((navigator.language || "").startsWith("bn") ? "bn" : "en");
@@ -100,18 +110,19 @@
   document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
 
   const map = new maplibregl.Map({
-    container: "map", style: STYLES[theme], bounds: [[88.24, 22.43], [88.46, 22.64]],
-    fitBoundsOptions: { padding: 40 }, maxBounds: [[87.9, 22.2], [88.8, 22.9]], maxPitch: 70,
+    container: "map", style: STYLES[theme], bounds: [[88.242, 22.433], [88.459, 22.633]],
+    fitBoundsOptions: { padding: innerWidth > 760 ? { left: 410, right: 70, top: 80, bottom: 30 } : { left: 10, right: 60, top: 140, bottom: 140 } }, maxBounds: [[87.9, 22.2], [88.8, 22.9]], maxPitch: 70,
     preserveDrawingBuffer: true,
     attributionControl: { compact: true, customAttribution:
       'Wards: <a href="https://github.com/datameet/Municipal_Spatial_Data" target="_blank">DataMeet</a> (CC BY-SA)' },
   });
+  window.kwmMap = map;
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
   const load = (f) => fetch("data/" + f).then((r) => r.json());
-  const ready = Promise.all(["wards144.geojson","boroughs.geojson","labels.geojson","places.geojson","city.geojson","schedule209.json"]
-    .map(load)).then(([w,b,l,p,c,s]) => Object.assign(data, { wards:w, boroughs:b, labels:l, places:p, city:c, s209:s }));
+  const ready = Promise.all(["wards144.geojson","boroughs.geojson","labels.geojson","places.geojson","city.geojson","schedule209.json","search.json","wardinfo.json"]
+    .map(load)).then(([w,b,l,p,c,s,x,i]) => Object.assign(data, { wards:w, boroughs:b, labels:l, places:p, city:c, s209:s, search:x, info:i }));
 
   const labelExpr = () => (lang === "bn" ? ["get", "label_bn"] : ["get", "label"]);
   function firstSymbol() { return (map.getStyle().layers.find((l) => l.type === "symbol") || {}).id; }
@@ -121,12 +132,14 @@
   function fillOpacity(dark) {
     const base = showDensity ? .62 : (dark ? .14 : .11);
     return ["case", ["boolean", ["feature-state", "sel"], false], showDensity ? .8 : (dark ? .42 : .38),
+                    ["boolean", ["feature-state", "multi"], false], showDensity ? .8 : (dark ? .40 : .34),
                     ["boolean", ["feature-state", "hover"], false], showDensity ? .74 : (dark ? .30 : .26), base];
   }
 
   function addLayers() {
     const dark = theme === "dark";
     const before = firstSymbol();
+    for (const l of map.getStyle().layers) if (l["source-layer"] === "boundary") map.setLayoutProperty(l.id, "visibility", "none");
     const src = (id, d, extra = {}) => { if (!map.getSource(id)) map.addSource(id, { type: "geojson", data: d, ...extra }); };
     src("wards", data.wards, { promoteId: "ward" });
     src("boroughs", data.boroughs); src("labels", data.labels); src("places", data.places); src("city", data.city);
@@ -145,7 +158,7 @@
                "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.2, 15, 3] } }, before);
     map.addLayer({ id: "kwm-ward-sel", type: "line", source: "wards",
       paint: { "line-color": dark ? "#ffd166" : "#0f5257",
-               "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 4, 0] } }, before);
+               "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 4, ["boolean", ["feature-state", "multi"], false], 2.5, 0] } }, before);
     if (!map.getLayer("building-3d")) {
       map.addLayer({ id: "kwm-3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 13,
         layout: { visibility: tilted ? "visible" : "none" },
@@ -163,6 +176,7 @@
                 "text-size": ["interpolate", ["linear"], ["zoom"], 11, 10, 13, 13, 16, 18], "text-padding": 1 },
       paint: { "text-color": dark ? "#f2f7f6" : "#102020", "text-halo-color": dark ? "#0e1414" : "#ffffff", "text-halo-width": 1.6 } });
     if (selected != null) map.setFeatureState({ source: "wards", id: selected }, { sel: true });
+    multi.forEach((id) => map.setFeatureState({ source: "wards", id }, { multi: true }));
     set3D(tilted, false);
   }
   map.on("style.load", () => ready.then(addLayers));
@@ -190,8 +204,31 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ---------- selection & card ---------- */
-  let marker = null, lastPoint = null;
+  let marker = null, lastPoint = null, multi = [];
+  function clearMulti() { multi.forEach((id) => map.setFeatureState({ source: "wards", id }, { multi: false })); multi = []; }
+  function selectMany(it) {
+    if (selected != null) map.setFeatureState({ source: "wards", id: selected }, { sel: false });
+    selected = null; clearMulti();
+    multi = it.wards.slice();
+    multi.forEach((id) => map.setFeatureState({ source: "wards", id }, { multi: true }));
+    const fs = data.wards.features.filter((f) => multi.includes(f.id));
+    let b = [180, 90, -180, -90];
+    fs.forEach((f) => { const x = bboxOf(f); b = [Math.min(b[0], x[0][0]), Math.min(b[1], x[0][1]), Math.max(b[2], x[1][0]), Math.max(b[3], x[1][1])]; });
+    const pad = innerWidth > 760 ? { left: 420, right: 70, top: 90, bottom: 40 } : { left: 30, right: 30, top: 130, bottom: innerHeight * .48 };
+    map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, maxZoom: 15.5, duration: 900 });
+    if (marker) { marker.remove(); marker = null; }
+    const lab = (id) => num(id === 142 ? "142–144" : id);
+    $("#ward-card").className = "";
+    $("#ward-card").innerHTML = `<p class="kicker">${esc(t("types")[it.type])}</p><h2 class="big">${esc(it.title)}</h2>
+      <p class="small">${esc(t("through")[it.type] || "")}:</p>
+      <div class="wardchips">${multi.map((id) => `<button class="wchip" data-w="${id}">${lab(id)}</button>`).join("")}</div>
+      <p class="muted small">${t("tapWard")}</p>`;
+    $("#ward-card").querySelectorAll(".wchip").forEach((b) => (b.onclick = () => select(data.wards.features.find((f) => f.id === +b.dataset.w))));
+    showTab("ward");
+    if (innerWidth <= 760) { $("#panel").classList.remove("min"); syncTools(); }
+  }
   function select(f, opts = {}) {
+    clearMulti();
     if (selected != null) map.setFeatureState({ source: "wards", id: selected }, { sel: false });
     selected = f ? f.id : null;
     if (selected != null) map.setFeatureState({ source: "wards", id: selected }, { sel: true });
@@ -234,6 +271,7 @@
         ${lastPoint ? `<span class="chip">${t("yourPoint")}: ${lastPoint[1].toFixed(5)}, ${lastPoint[0].toFixed(5)}</span>` : ""}
       </div>
       ${p.joka ? `<div class="notice">${t("jokaNote")}</div>` : ""}
+      ${civic(p)}
       ${cen}
       <h3>${t("places")}</h3>
       <div class="stats">
@@ -252,6 +290,17 @@
       </div>`;
     $("#share").onclick = share;
     $("#print").onclick = () => printSheet(f);
+  }
+
+  function civic(p) {
+    const ids = p.joka ? ["142", "143", "144"] : [String(p.ward)];
+    const infos = ids.map((i) => data.info[i]).filter(Boolean);
+    if (!infos.length) return "";
+    const uniq = (k) => [...new Set(infos.map((x) => x[k]).filter(Boolean))].join("; ");
+    const row = (k) => uniq(k) ? `<div class="kv"><span>${t(k)}</span><b>${esc(uniq(k))}</b></div>` : "";
+    return `<div class="civic">${row("neighbourhoods")}${row("assembly")}${row("loksabha")}${row("police")}</div>
+      ${!p.joka && uniq("bounds") ? `<details class="bounds"><summary>${t("bounds")}</summary><p class="small">${esc(uniq("bounds"))}</p></details>` : ""}
+      <p class="muted small">${t("infoNote")}</p>`;
   }
 
   async function share() {
@@ -369,60 +418,99 @@
     }, () => toast(t("locFail")), { enableHighAccuracy: true, timeout: 12000 });
   };
 
-  /* ---------- search ---------- */
+  /* ---------- search: instant local index + places ---------- */
   const q = $("#q"), list = $("#suggest");
   let items = [], active = -1, timer, seq = 0, pendingPick = false;
-  function show(arr) {
-    items = arr.filter((x) => x.ward || x.pt); active = -1;
-    list.innerHTML = arr.map((it, i) => `<li role="option" data-i="${i}" ${it.ward || it.pt ? "" : 'aria-disabled="true"'}>${esc(it.title)}<small>${esc(it.sub || "")}</small></li>`).join("");
+  const normQ = (v) => v.toLowerCase().replace(/[০-৯]/g, (d) => BD.indexOf(d)).replace(/[^a-z0-9ঀ-৿ .,-]+/g, " ").replace(/\s+/g, " ").trim();
+  const tri = (s) => { const g = new Set(), x = `  ${s} `; for (let i = 0; i < x.length - 2; i++) g.add(x.slice(i, i + 3)); return g; };
+  function sim(a, b) { const A = tri(a), B = tri(b); let n = 0; A.forEach((g) => B.has(g) && n++); return (2 * n) / (A.size + B.size); }
+  const BOOST = { area: 7, assembly: 5, loksabha: 5, road: 3, police: 2 };
+  function localSearch(v) {
+    const qq = normQ(v); if (qq.length < 2) return [];
+    const toks = qq.split(" ");
+    const out = [];
+    for (const [name, type, wards] of data.search) {
+      const n = name.toLowerCase(); let sc = 0;
+      if (n === qq) sc = 100; else if (n.startsWith(qq)) sc = 85; else if (n.includes(" " + qq) || n.includes(qq)) sc = 65;
+      else if (toks.every((tk) => n.includes(tk))) sc = 55;
+      else if (qq.length >= 4) { const words = n.split(" "), k = toks.length; let best = sim(qq, n);
+        for (let i = 0; i + k <= words.length; i++) best = Math.max(best, sim(qq, words.slice(i, i + k).join(" ")));
+        if (best > .55) sc = 20 + best * 30; }
+      if (sc) out.push({ sc: sc + BOOST[type] - Math.min(5, n.length / 12), title: name, type, wards, sub: `${t("types")[type]} · ${t("ward")} ${wards.slice(0, 10).map((w) => num(w === 142 ? "142–144" : w)).join(", ")}${wards.length > 10 ? ` … (${num(wards.length)})` : ""}` });
+    }
+    return out.sort((a, b) => b.sc - a.sc).slice(0, 8);
+  }
+  function quick(v) {
+    const raw = v.trim().replace(/[০-৯]/g, (d) => BD.indexOf(d));
+    if (/^\d{1,3}$/.test(raw)) { const n = +raw;
+      return n >= 1 && n <= 144 ? [{ title: `${t("ward")} ${num(n)}`, sub: n >= 142 ? t("jokaShown") : t("kmc"), ward: n >= 142 ? 142 : n, type: "ward" }] : [{ title: t("wardRange") }]; }
+    const m = raw.match(/^\s*(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)\s*$/);
+    if (m) { let a = +m[1], b = +m[2]; if (a > 80) [a, b] = [b, a];
+      return [{ title: `${a.toFixed(5)}, ${b.toFixed(5)}`, sub: t("types").coord, pt: [b, a], type: "coord" }]; }
+    return null;
+  }
+  function render(arr) {
+    items = arr.filter((x) => x.ward || x.pt || x.wards); active = -1;
+    list.innerHTML = arr.map((it) => {
+      if (it.head) return `<li class="head" aria-disabled="true">${esc(it.head)}</li>`;
+      const i = items.indexOf(it);
+      return `<li role="option" ${i < 0 ? 'aria-disabled="true"' : `data-i="${i}"`}><span class="ti t-${it.type || "x"}"></span>${esc(it.title)}<small>${esc(it.sub || "")}</small></li>`;
+    }).join("");
     list.hidden = !arr.length;
     if (pendingPick && items.length) { pendingPick = false; pick(items[0]); }
   }
+  function remember(it) {
+    try { const r = JSON.parse(store.get("kwm-recent") || "[]").filter((x) => x.title !== it.title);
+      r.unshift({ title: it.title, sub: it.sub, ward: it.ward, pt: it.pt, wards: it.wards, type: it.type }); store.set("kwm-recent", JSON.stringify(r.slice(0, 6))); } catch {}
+  }
+  function showRecent() {
+    let r = []; try { r = JSON.parse(store.get("kwm-recent") || "[]"); } catch {}
+    if (r.length && !q.value.trim()) render([{ head: t("recent") }, ...r]);
+  }
   function pick(it) {
-    list.hidden = true; q.blur();
+    seq++; clearTimeout(timer); pendingPick = false;
+    list.hidden = true; q.blur(); remember(it);
     if (it.ward) { const f = data.wards.features.find((x) => x.properties.ward === it.ward); if (f) select(f); return; }
+    if (it.wards) { if (it.wards.length === 1) { select(data.wards.features.find((f) => f.id === it.wards[0])); return; } selectMany(it); return; }
     const f = wardAt(it.pt);
     if (f) select(f, { point: it.pt }); else { toast(t("outside")); map.flyTo({ center: it.pt, zoom: 14 }); }
   }
-  list.addEventListener("mousedown", (e) => { const li = e.target.closest("li"); if (li && !li.hasAttribute("aria-disabled")) { e.preventDefault(); pick(items[+li.dataset.i]); } });
-  async function runSearch(v) {
+  list.addEventListener("mousedown", (e) => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); pick(items[+li.dataset.i]); } });
+  async function places(v, local) {
     const my = ++seq;
-    show([{ title: t("searching") }]);
     try {
-      const u = `https://photon.komoot.io/api/?q=${encodeURIComponent(v)}&limit=8&lang=en&bbox=${BBOX.join(",")}&lat=22.55&lon=88.36`;
+      const u = `https://photon.komoot.io/api/?q=${encodeURIComponent(v)}&limit=7&lang=en&bbox=${BBOX.join(",")}&lat=22.55&lon=88.36`;
       const r = await (await fetch(u)).json();
       if (my !== seq) return;
+      const seen = new Set(local.map((x) => x.title.toLowerCase()));
       const res = r.features.filter((f) => wardAt(f.geometry.coordinates)).map((f) => {
         const pr = f.properties, w = wardAt(f.geometry.coordinates).properties;
-        return { pt: f.geometry.coordinates, title: pr.name || pr.street || v,
+        return { pt: f.geometry.coordinates, type: "place", title: pr.name || pr.street || v,
           sub: [pr.street && pr.name !== pr.street ? pr.street : "", pr.district || pr.locality, `${t("ward")} ${num(w.label)}`].filter(Boolean).join(" · ") };
-      });
-      show(res.length ? res : [{ title: t("noRes") }]);
-    } catch { if (my === seq) show([{ title: t("searchDown") }]); }
+      }).filter((x) => !seen.has(x.title.toLowerCase()));
+      const all = [...local, ...(res.length ? [{ head: t("types").place }, ...res] : [])];
+      render(all.length ? all : [{ title: t("noRes") }]);
+    } catch { if (my === seq) render(local.length ? local : [{ title: t("searchDown") }]); }
+  }
+  function runSearch(v) {
+    const qk = quick(v); if (qk) { seq++; return render(qk); }
+    const local = localSearch(v);
+    render([...local, ...(v.trim().length >= 3 ? [{ head: t("searchPlaces") }] : [])]);
+    if (v.trim().length >= 3) { clearTimeout(timer); timer = setTimeout(() => places(v.trim(), local), 220); }
   }
   q.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault(); if (!items.length) return;
       active = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-      [...list.children].forEach((li, i) => li.setAttribute("aria-selected", i === active));
+      list.querySelectorAll("li[data-i]").forEach((li) => li.setAttribute("aria-selected", +li.dataset.i === active));
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (items.length) pick(items[Math.max(active, 0)]);
-      else if (q.value.trim().length >= 3) { clearTimeout(timer); pendingPick = true; runSearch(q.value.trim()); }
+      else if (q.value.trim().length >= 3) { pendingPick = true; places(q.value.trim(), []); }
     } else if (e.key === "Escape") list.hidden = true;
   });
-  q.addEventListener("input", () => {
-    clearTimeout(timer); pendingPick = false;
-    const v = q.value.trim().replace(/[০-৯]/g, (d) => BD.indexOf(d));
-    if (!v) { seq++; return show([]); }
-    if (/^\d{1,3}$/.test(v)) {
-      const n = +v;
-      return show(n >= 1 && n <= 144 ? [{ title: `${t("ward")} ${num(n)}`, sub: n >= 142 ? t("jokaShown") : t("kmc"), ward: n >= 142 ? 142 : n }]
-                                     : [{ title: t("wardRange") }]);
-    }
-    if (v.length < 3) return;
-    timer = setTimeout(() => runSearch(v), 250);
-  });
+  q.addEventListener("input", () => { pendingPick = false; const v = q.value; if (!v.trim()) { seq++; render([]); showRecent(); return; } ready.then(() => runSearch(v)); });
+  q.addEventListener("focus", () => ready.then(showRecent));
   document.addEventListener("click", (e) => { if (!e.target.closest(".search")) list.hidden = true; });
 
   /* ---------- 209-ward schedule ---------- */
