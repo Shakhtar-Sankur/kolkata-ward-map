@@ -314,10 +314,12 @@
   /* ---------- printable ward sheet ---------- */
   function printSheet(f) {
     const p = f.properties;
+    const w = window.open("", "_blank");  // opened inside the click, so pop-up blockers allow it
+    if (!w) return toast("Allow pop-ups to print");
+    w.document.write("<p style='font:16px system-ui;padding:24px'>Preparing the ward sheet…</p>");
     const shoot = () => {
       const img = map.getCanvas().toDataURL("image/png");
-      const w = window.open("", "_blank");
-      if (!w) return toast("Allow pop-ups to print");
+      w.document.open();
       const rows = [
         [t("borough"), p.borough], ["Area", `${p.area_km2} km²`],
         ...(p.pop ? [[`${t("census")}: ${t("pop")}`, Number(p.pop).toLocaleString("en-IN")],
@@ -380,7 +382,7 @@
     theme = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
     store.set("kwm-theme", theme);
     document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
-    map.setStyle(STYLES[theme]);
+    map.setStyle(STYLES[theme], { diff: false });
     toast(t({ light: "mLight", detail: "mDetail", dark: "mDark" }[theme]));
   };
   $("#layers").onclick = () => {

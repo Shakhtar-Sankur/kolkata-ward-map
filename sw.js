@@ -1,5 +1,5 @@
 /* Offline cache for the app shell and ward data. Map tiles stay online-only. */
-const CACHE = "kwm-v3";
+const CACHE = "kwm-v4";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest",
   "data/wards144.geojson", "data/boroughs.geojson", "data/labels.geojson", "data/places.geojson",
   "data/city.geojson", "data/schedule209.json", "data/search.json", "data/wardinfo.json"];
