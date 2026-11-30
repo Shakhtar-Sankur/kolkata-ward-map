@@ -1,0 +1,470 @@
+/* Kolkata Ward Map — MapLibre GL + OpenFreeMap vector tiles. */
+(() => {
+  "use strict";
+  const STYLES = {
+    light: "https://tiles.openfreemap.org/styles/positron",
+    dark: "https://tiles.openfreemap.org/styles/dark",
+    detail: "https://tiles.openfreemap.org/styles/liberty",
+  };
+  const ORDER = ["light", "detail", "dark"];
+  const BBOX = [88.22, 22.42, 88.48, 22.65];
+  const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI"];
+  const BCOL = ["#1f77b4","#e8743b","#2ca58d","#d1495b","#8e6cc2","#b07d2b","#3d9be9","#c7537f",
+                "#5aa02c","#9a6b52","#00a3a3","#d6a400","#6b7fd7","#e05a2b","#4f9d69","#a05195"];
+  const PCOL = { Education:"#3d6fd6", Health:"#d64545", Safety:"#2f2f8f", Civic:"#8a5a00", Market:"#c47a00", Park:"#2e8b57" };
+  const DENS = [0, "#fff3d6", 10000, "#fdd49e", 20000, "#fdae6b", 40000, "#f16913", 60000, "#d94801", 90000, "#8c2d04"];
+  const $ = (s) => document.querySelector(s);
+  const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+                  set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+
+  /* ---------- language ---------- */
+  const T = {
+    en: {
+      brand: "Kolkata Ward Map", sub: "144 wards · 16 boroughs", ph: "Address, place or ward number",
+      tWard: "Ward", tNew: "New 209 wards", tAbout: "About & data",
+      lead: "Tap the map, search an address, or use <b>Find my ward</b>.",
+      leadSub: "Every ward of the Kolkata Municipal Corporation as it stands today: wards 1–144 in 16 boroughs.",
+      ward: "Ward", wardsJoka: "Wards · Joka", borough: "Borough", yourPoint: "Your point",
+      jokaNote: "Wards 142, 143 and 144 were formed from Joka in 2012. No open map has their separate lines yet, so they are shown here as one area. They were formed after the 2011 Census, so there are no Census figures for them.",
+      census: "2011 Census", pop: "people", dens: "per km²", lit: "literacy", sex: "women per 1,000 men",
+      censusNote: "Census of India 2011, as cited on each ward's Wikipedia page.",
+      places: "Mapped public places", edu: "schools & colleges", health: "hospitals & clinics", parks: "parks",
+      placesNote: "As mapped in OpenStreetMap, which is incomplete in Kolkata. Turn on the pin button to see them.",
+      wardsList: "Wards", share: "Share", print: "Print ward sheet", wiki: "Wikipedia",
+      copied: "Link copied", locating: "Finding your location…", noLoc: "Location is not available on this device",
+      locFail: "Could not get your location", outside: "That place is outside the Kolkata Municipal Corporation area",
+      youOutside: "You seem to be outside the Kolkata Municipal Corporation area",
+      searching: "Searching…", noRes: "No match in Kolkata", searchDown: "Search is not available right now",
+      wardRange: "Wards run from 1 to 144", kmc: "Kolkata Municipal Corporation", jokaShown: "Joka (shown with wards 142–144)",
+      m3d: "3D buildings", mLight: "Light map", mDetail: "Detailed map", mDark: "Dark map",
+      placesOn: "Public places on (zoom in to see)", placesOff: "Public places off",
+      densOn: "Population density, 2011 Census", densOff: "Borough colours",
+      lgLow: "fewer", lgHigh: "more people per km²", lgNone: "Grey: no 2011 figures (Joka, formed 2012)",
+      n209: "<b>Notified, not yet in force for elections.</b> The State notified a new map of <b>209 wards</b> on 11 September 2026 (No. 1728/UDMA-15011(22)/57/2026-LS-MA SEC). On 30 November 2026 the Supreme Court said no election notification may issue until the Calcutta High Court decides the challenge to it.",
+      q209: "Search a road, canal or railway in the official list", newWard: "New ward",
+      none209: (v) => `No boundary in the official list mentions “${v}”. Only the roads that form ward boundaries are listed, not roads inside a ward.`,
+      first40: "Showing the first 40. Type more of the name to narrow it down.",
+      side: { north: "north", south: "south", east: "east", west: "west" },
+    },
+    bn: {
+      brand: "কলকাতা ওয়ার্ড ম্যাপ", sub: "১৪৪টি ওয়ার্ড · ১৬টি বরো", ph: "ঠিকানা, জায়গা বা ওয়ার্ড নম্বর",
+      tWard: "ওয়ার্ড", tNew: "নতুন ২০৯টি ওয়ার্ড", tAbout: "তথ্যসূত্র",
+      lead: "ম্যাপে ট্যাপ করুন, ঠিকানা খুঁজুন, অথবা <b>আমার ওয়ার্ড</b> বোতাম ব্যবহার করুন।",
+      leadSub: "কলকাতা পুরসভার বর্তমান সব ওয়ার্ড: ১৬টি বরোয় ১ থেকে ১৪৪ নম্বর ওয়ার্ড।",
+      ward: "ওয়ার্ড", wardsJoka: "ওয়ার্ড · জোকা", borough: "বরো", yourPoint: "আপনার অবস্থান",
+      jokaNote: "১৪২, ১৪৩ ও ১৪৪ নম্বর ওয়ার্ড ২০১২ সালে জোকা থেকে তৈরি হয়। এদের আলাদা সীমানার কোনও উন্মুক্ত ম্যাপ এখনও নেই, তাই এখানে তিনটিকে একসঙ্গে দেখানো হয়েছে। এগুলি ২০১১ জনগণনার পরে তৈরি, তাই জনগণনার তথ্য নেই।",
+      census: "২০১১ জনগণনা", pop: "জন", dens: "প্রতি বর্গকিমি", lit: "সাক্ষরতা", sex: "প্রতি ১,০০০ পুরুষে মহিলা",
+      censusNote: "ভারতের জনগণনা ২০১১, প্রতিটি ওয়ার্ডের উইকিপিডিয়া পাতায় উদ্ধৃত।",
+      places: "ম্যাপে চিহ্নিত জনপরিষেবা", edu: "স্কুল ও কলেজ", health: "হাসপাতাল ও ক্লিনিক", parks: "পার্ক",
+      placesNote: "ওপেনস্ট্রিটম্যাপে যা চিহ্নিত আছে; কলকাতায় তা অসম্পূর্ণ। দেখতে পিন বোতাম চালু করুন।",
+      wardsList: "ওয়ার্ড", share: "শেয়ার", print: "ওয়ার্ড শিট প্রিন্ট", wiki: "উইকিপিডিয়া",
+      copied: "লিংক কপি হয়েছে", locating: "আপনার অবস্থান খোঁজা হচ্ছে…", noLoc: "এই ডিভাইসে অবস্থান পাওয়া যাচ্ছে না",
+      locFail: "অবস্থান পাওয়া গেল না", outside: "জায়গাটি কলকাতা পুরসভা এলাকার বাইরে",
+      youOutside: "আপনি সম্ভবত কলকাতা পুরসভা এলাকার বাইরে আছেন",
+      searching: "খোঁজা হচ্ছে…", noRes: "কলকাতায় কিছু পাওয়া গেল না", searchDown: "এখন খোঁজা যাচ্ছে না",
+      wardRange: "ওয়ার্ড নম্বর ১ থেকে ১৪৪", kmc: "কলকাতা পুরসভা", jokaShown: "জোকা (১৪২–১৪৪ একসঙ্গে)",
+      m3d: "থ্রিডি বাড়ি", mLight: "হালকা ম্যাপ", mDetail: "বিস্তারিত ম্যাপ", mDark: "গাঢ় ম্যাপ",
+      placesOn: "জনপরিষেবা দেখানো হচ্ছে (জুম করুন)", placesOff: "জনপরিষেবা বন্ধ",
+      densOn: "জনঘনত্ব, ২০১১ জনগণনা", densOff: "বরো অনুযায়ী রং",
+      lgLow: "কম", lgHigh: "বেশি জন প্রতি বর্গকিমি", lgNone: "ধূসর: ২০১১-র তথ্য নেই (জোকা, ২০১২-তে তৈরি)",
+      n209: "<b>বিজ্ঞপ্তি জারি হয়েছে, তবে নির্বাচনের জন্য এখনও কার্যকর নয়।</b> রাজ্য সরকার ১১ সেপ্টেম্বর ২০২৬ তারিখে <b>২০৯টি ওয়ার্ডের</b> নতুন মানচিত্রের বিজ্ঞপ্তি জারি করেছে (নং 1728/UDMA-15011(22)/57/2026-LS-MA SEC)। ৩০ নভেম্বর ২০২৬ সুপ্রিম কোর্ট জানিয়েছে, এ নিয়ে মামলায় কলকাতা হাইকোর্টের সিদ্ধান্তের আগে নির্বাচনের বিজ্ঞপ্তি জারি করা যাবে না।",
+      q209: "সরকারি তালিকায় রাস্তা, খাল বা রেললাইন খুঁজুন", newWard: "নতুন ওয়ার্ড",
+      none209: (v) => `সরকারি তালিকায় “${v}” কোনও সীমানায় নেই। শুধু যে রাস্তাগুলি ওয়ার্ডের সীমানা, সেগুলিই তালিকায় আছে।`,
+      first40: "প্রথম ৪০টি দেখানো হচ্ছে। আরও লিখে খোঁজ ছোট করুন।",
+      side: { north: "উত্তর", south: "দক্ষিণ", east: "পূর্ব", west: "পশ্চিম" },
+    },
+  };
+  let lang = store.get("kwm-lang") || ((navigator.language || "").startsWith("bn") ? "bn" : "en");
+  const t = (k) => T[lang][k];
+  const BD = "০১২৩৪৫৬৭৮৯";
+  const num = (x) => (lang === "bn" ? String(x).replace(/\d/g, (d) => BD[d]) : String(x));
+  const fmt = (x) => num(Number(x).toLocaleString("en-IN"));
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach((el) => (el.innerHTML = t(el.dataset.t)));
+    document.querySelectorAll("[data-tp]").forEach((el) => (el.placeholder = t(el.dataset.tp)));
+    $("#lang").textContent = lang === "bn" ? "EN" : "বাংলা";
+    $("#lang").setAttribute("aria-label", lang === "bn" ? "Switch to English" : "বাংলায় দেখুন");
+    if (map.getLayer("kwm-labels")) map.setLayoutProperty("kwm-labels", "text-field", labelExpr());
+    renderCard(selected != null ? data.wards.features.find((f) => f.id === selected) : null);
+    if ($("#q209").value) render209($("#q209").value);
+    renderLegend();
+  }
+
+  /* ---------- state & map ---------- */
+  const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  let theme = store.get("kwm-theme") || (prefersDark ? "dark" : "light");
+  let tilted = false, showPlaces = false, showDensity = false, selected = null, hovered = null;
+  const data = {};
+  document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+
+  const map = new maplibregl.Map({
+    container: "map", style: STYLES[theme], bounds: [[88.24, 22.43], [88.46, 22.64]],
+    fitBoundsOptions: { padding: 40 }, maxBounds: [[87.9, 22.2], [88.8, 22.9]], maxPitch: 70,
+    preserveDrawingBuffer: true,
+    attributionControl: { compact: true, customAttribution:
+      'Wards: <a href="https://github.com/datameet/Municipal_Spatial_Data" target="_blank">DataMeet</a> (CC BY-SA)' },
+  });
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+  map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+  const load = (f) => fetch("data/" + f).then((r) => r.json());
+  const ready = Promise.all(["wards144.geojson","boroughs.geojson","labels.geojson","places.geojson","city.geojson","schedule209.json"]
+    .map(load)).then(([w,b,l,p,c,s]) => Object.assign(data, { wards:w, boroughs:b, labels:l, places:p, city:c, s209:s }));
+
+  const labelExpr = () => (lang === "bn" ? ["get", "label_bn"] : ["get", "label"]);
+  function firstSymbol() { return (map.getStyle().layers.find((l) => l.type === "symbol") || {}).id; }
+  function boroughColor() { const m = ["match", ["get", "borough"]]; ROMAN.forEach((r, i) => m.push(r, BCOL[i])); m.push("#888"); return m; }
+  const densColor = () => ["case", ["has", "density"], ["interpolate", ["linear"], ["get", "density"], ...DENS], "#cccccc"];
+  function fillColor() { return showDensity ? densColor() : boroughColor(); }
+  function fillOpacity(dark) {
+    const base = showDensity ? .62 : (dark ? .14 : .11);
+    return ["case", ["boolean", ["feature-state", "sel"], false], showDensity ? .8 : (dark ? .42 : .38),
+                    ["boolean", ["feature-state", "hover"], false], showDensity ? .74 : (dark ? .30 : .26), base];
+  }
+
+  function addLayers() {
+    const dark = theme === "dark";
+    const before = firstSymbol();
+    const src = (id, d, extra = {}) => { if (!map.getSource(id)) map.addSource(id, { type: "geojson", data: d, ...extra }); };
+    src("wards", data.wards, { promoteId: "ward" });
+    src("boroughs", data.boroughs); src("labels", data.labels); src("places", data.places); src("city", data.city);
+
+    map.addLayer({ id: "kwm-city", type: "line", source: "city",
+      paint: { "line-color": dark ? "#5cc2bb" : "#0f5257", "line-width": 3, "line-opacity": .55, "line-blur": 1 } }, before);
+    map.addLayer({ id: "kwm-ward-fill", type: "fill", source: "wards",
+      paint: { "fill-color": fillColor(), "fill-opacity": fillOpacity(dark) } }, before);
+    const wl = { "line-color": dark ? "#c9d6d4" : "#33413f", "line-opacity": .55,
+                 "line-width": ["interpolate", ["linear"], ["zoom"], 11, .4, 15, 1.4] };
+    map.addLayer({ id: "kwm-ward-line", type: "line", source: "wards", filter: ["!=", ["get", "joka"], true], paint: wl }, before);
+    map.addLayer({ id: "kwm-joka-line", type: "line", source: "wards", filter: ["==", ["get", "joka"], true],
+      paint: { ...wl, "line-opacity": .8, "line-dasharray": [2, 1.5] } }, before);
+    map.addLayer({ id: "kwm-borough-line", type: "line", source: "boroughs",
+      paint: { "line-color": dark ? "#e7efed" : "#15201f", "line-opacity": .7,
+               "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.2, 15, 3] } }, before);
+    map.addLayer({ id: "kwm-ward-sel", type: "line", source: "wards",
+      paint: { "line-color": dark ? "#ffd166" : "#0f5257",
+               "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 4, 0] } }, before);
+    if (!map.getLayer("building-3d")) {
+      map.addLayer({ id: "kwm-3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 13,
+        layout: { visibility: tilted ? "visible" : "none" },
+        paint: { "fill-extrusion-color": dark ? "#2b3837" : "#d9dedc",
+                 "fill-extrusion-height": ["coalesce", ["get", "render_height"], 9],
+                 "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": .85 } }, before);
+    }
+    map.addLayer({ id: "kwm-places", type: "circle", source: "places", minzoom: 12,
+      layout: { visibility: showPlaces ? "visible" : "none" },
+      paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 7],
+               "circle-color": ["match", ["get", "cat"], ...Object.entries(PCOL).flat(), "#777"],
+               "circle-stroke-color": dark ? "#0e1414" : "#fff", "circle-stroke-width": 1.5 } });
+    map.addLayer({ id: "kwm-labels", type: "symbol", source: "labels",
+      layout: { "text-field": labelExpr(), "text-font": ["Noto Sans Bold"],
+                "text-size": ["interpolate", ["linear"], ["zoom"], 11, 10, 13, 13, 16, 18], "text-padding": 1 },
+      paint: { "text-color": dark ? "#f2f7f6" : "#102020", "text-halo-color": dark ? "#0e1414" : "#ffffff", "text-halo-width": 1.6 } });
+    if (selected != null) map.setFeatureState({ source: "wards", id: selected }, { sel: true });
+    set3D(tilted, false);
+  }
+  map.on("style.load", () => ready.then(addLayers));
+
+  /* ---------- geometry ---------- */
+  function inRing(pt, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  const inPoly = (pt, c) => inRing(pt, c[0]) && !c.slice(1).some((h) => inRing(pt, h));
+  function wardAt(ll) {
+    const pt = [ll.lng ?? ll[0], ll.lat ?? ll[1]];
+    return data.wards.features.find((f) => f.geometry.type === "Polygon" ? inPoly(pt, f.geometry.coordinates) : f.geometry.coordinates.some((c) => inPoly(pt, c)));
+  }
+  function bboxOf(f) {
+    let b = [180, 90, -180, -90];
+    const walk = (c) => (typeof c[0] === "number" ? (b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[0]), Math.max(b[3], c[1])]) : c.forEach(walk));
+    walk(f.geometry.coordinates);
+    return [[b[0], b[1]], [b[2], b[3]]];
+  }
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- selection & card ---------- */
+  let marker = null, lastPoint = null;
+  function select(f, opts = {}) {
+    if (selected != null) map.setFeatureState({ source: "wards", id: selected }, { sel: false });
+    selected = f ? f.id : null;
+    if (selected != null) map.setFeatureState({ source: "wards", id: selected }, { sel: true });
+    lastPoint = opts.point || null;
+    renderCard(f);
+    if (f && opts.fly !== false) {
+      const pad = innerWidth > 760 ? { left: 420, right: 70, top: 90, bottom: 40 } : { left: 30, right: 30, top: 130, bottom: innerHeight * .48 };
+      map.fitBounds(bboxOf(f), { padding: pad, maxZoom: 15.5, duration: 900, pitch: tilted ? 55 : 0 });
+    }
+    if (marker) { marker.remove(); marker = null; }
+    if (opts.point) marker = new maplibregl.Marker({ color: "#d1495b" }).setLngLat(opts.point).addTo(map);
+    history.replaceState(null, "", f ? `#ward=${f.properties.ward}` : location.pathname);
+    showTab("ward");
+    if (innerWidth <= 760) { $("#panel").classList.remove("min"); syncTools(); }
+  }
+
+  function renderCard(f) {
+    const el = $("#ward-card");
+    if (!f) { el.className = "empty"; el.innerHTML = `<p class="lead">${t("lead")}</p><p class="muted">${t("leadSub")}</p>`; return; }
+    const p = f.properties, col = BCOL[ROMAN.indexOf(p.borough)];
+    const inWard = data.places.features.filter((x) => x.properties.ward === p.ward);
+    const count = (c) => inWard.filter((x) => x.properties.cat === c).length;
+    const bw = data.wards.features.filter((x) => x.properties.borough === p.borough).map((x) => num(x.properties.label));
+    const wiki = (n) => `https://en.wikipedia.org/wiki/Ward_No._${n},_Kolkata_Municipal_Corporation`;
+    const cen = p.pop ? `
+      <h3>${t("census")}</h3>
+      <div class="stats">
+        <div class="stat"><b>${fmt(p.pop)}</b><span>${t("pop")}</span></div>
+        <div class="stat"><b>${fmt(p.density)}</b><span>${t("pop")} ${t("dens")}</span></div>
+        <div class="stat"><b>${p.literacy ? num(p.literacy) + "%" : "—"}</b><span>${t("lit")}</span></div>
+      </div>
+      ${p.sexratio ? `<p class="small">${num(p.sexratio)} ${t("sex")}</p>` : ""}
+      <p class="muted small">${t("censusNote")}</p>` : "";
+    el.className = "";
+    el.innerHTML = `
+      <p class="wardno"><b>${num(p.joka ? "142–144" : p.ward)}</b><span>${p.joka ? t("wardsJoka") : t("ward")}</span></p>
+      <div class="chips">
+        <span class="chip"><i style="background:${col}"></i>${t("borough")} ${p.borough}</span>
+        <span class="chip">${num(p.area_km2)} km²</span>
+        ${lastPoint ? `<span class="chip">${t("yourPoint")}: ${lastPoint[1].toFixed(5)}, ${lastPoint[0].toFixed(5)}</span>` : ""}
+      </div>
+      ${p.joka ? `<div class="notice">${t("jokaNote")}</div>` : ""}
+      ${cen}
+      <h3>${t("places")}</h3>
+      <div class="stats">
+        <div class="stat"><b>${num(count("Education"))}</b><span>${t("edu")}</span></div>
+        <div class="stat"><b>${num(count("Health"))}</b><span>${t("health")}</span></div>
+        <div class="stat"><b>${num(count("Park"))}</b><span>${t("parks")}</span></div>
+      </div>
+      <p class="muted small">${t("placesNote")}</p>
+      <h3>${t("borough")} ${p.borough}</h3>
+      <p class="small">${t("wardsList")} ${bw.join(", ")}</p>
+      <div class="row">
+        <button class="btn primary" id="share">${t("share")}</button>
+        <button class="btn" id="print">${t("print")}</button>
+        ${p.joka ? [142, 143, 144].map((n) => `<a class="btn" target="_blank" rel="noopener" href="${wiki(n)}">${t("wiki")} ${num(n)}</a>`).join("")
+                 : `<a class="btn" target="_blank" rel="noopener" href="${wiki(p.ward)}">${t("wiki")}</a>`}
+      </div>`;
+    $("#share").onclick = share;
+    $("#print").onclick = () => printSheet(f);
+  }
+
+  async function share() {
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url: location.href });
+      else { await navigator.clipboard.writeText(location.href); toast(t("copied")); }
+    } catch { /* cancelled */ }
+  }
+  function toast(s) { const el = $("#toast"); el.textContent = s; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2400); }
+
+  /* ---------- printable ward sheet ---------- */
+  function printSheet(f) {
+    const p = f.properties;
+    const shoot = () => {
+      const img = map.getCanvas().toDataURL("image/png");
+      const w = window.open("", "_blank");
+      if (!w) return toast("Allow pop-ups to print");
+      const rows = [
+        [t("borough"), p.borough], ["Area", `${p.area_km2} km²`],
+        ...(p.pop ? [[`${t("census")}: ${t("pop")}`, Number(p.pop).toLocaleString("en-IN")],
+                     [`${t("pop")} ${t("dens")}`, Number(p.density).toLocaleString("en-IN")],
+                     [t("lit"), p.literacy ? p.literacy + "%" : "—"]] : []),
+      ];
+      w.document.write(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>Ward ${esc(p.label)} · Kolkata Ward Map</title>
+        <style>@page{size:A4;margin:14mm}body{font:12pt/1.4 system-ui,"Noto Sans Bengali",sans-serif;color:#111;margin:0}
+        h1{font-size:26pt;margin:0}h1 small{font-size:12pt;color:#555;font-weight:400}
+        img{width:100%;border:1px solid #ccc;border-radius:6px;margin:10px 0}
+        table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #ddd;padding:6px 4px}td:first-child{color:#555;width:45%}
+        .f{font-size:9pt;color:#666;margin-top:12px}</style></head><body>
+        <h1>${esc(t("ward"))} ${esc(num(p.label))} <small>· ${esc(t("kmc"))}</small></h1>
+        <img src="${img}" alt="Map of ward ${esc(p.label)}">
+        <table>${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</table>
+        ${p.joka ? `<p>${esc(t("jokaNote"))}</p>` : ""}
+        <p class="f">${esc(location.origin + location.pathname)}#ward=${p.ward} · Printed ${new Date().toLocaleDateString("en-IN")}.
+        Independent public map, not an official Corporation document. Wards: DataMeet (CC BY-SA 2.5 IN). Map © OpenStreetMap contributors, OpenFreeMap.</p>
+        <script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);
+      w.document.close();
+    };
+    map.once("idle", shoot);
+    map.triggerRepaint();
+  }
+
+  /* ---------- map interaction ---------- */
+  map.on("mousemove", "kwm-ward-fill", (e) => {
+    const id = e.features[0].id;
+    if (hovered !== id) {
+      if (hovered != null) map.setFeatureState({ source: "wards", id: hovered }, { hover: false });
+      hovered = id; map.setFeatureState({ source: "wards", id }, { hover: true });
+    }
+    map.getCanvas().style.cursor = "pointer";
+  });
+  map.on("mouseleave", "kwm-ward-fill", () => {
+    if (hovered != null) map.setFeatureState({ source: "wards", id: hovered }, { hover: false });
+    hovered = null; map.getCanvas().style.cursor = "";
+  });
+  map.on("click", (e) => {
+    const pl = showPlaces && map.getLayer("kwm-places") ? map.queryRenderedFeatures(e.point, { layers: ["kwm-places"] }) : [];
+    if (pl.length) {
+      const p = pl[0].properties;
+      new maplibregl.Popup({ closeButton: false }).setLngLat(e.lngLat)
+        .setHTML(`<b>${esc(p.name || p.kind.replace("_", " "))}</b><br><span style="opacity:.7">${esc(p.cat)} · ${t("ward")} ${num(p.ward >= 142 ? "142–144" : p.ward)}</span>`).addTo(map);
+      return;
+    }
+    const f = wardAt(e.lngLat);
+    if (f) select(f, { fly: false });
+  });
+
+  /* ---------- tools ---------- */
+  function set3D(on, animate = true) {
+    tilted = on;
+    $("#tilt").setAttribute("aria-pressed", on);
+    for (const id of ["kwm-3d", "building-3d"]) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+    if (animate) { map.easeTo({ pitch: on ? 55 : 0, bearing: on ? -17 : 0, zoom: on ? Math.max(map.getZoom(), 15) : map.getZoom(), duration: 900 }); toast(t("m3d")); }
+  }
+  $("#tilt").onclick = () => set3D(!tilted);
+  $("#theme").onclick = () => {
+    theme = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
+    store.set("kwm-theme", theme);
+    document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+    map.setStyle(STYLES[theme]);
+    toast(t({ light: "mLight", detail: "mDetail", dark: "mDark" }[theme]));
+  };
+  $("#layers").onclick = () => {
+    showPlaces = !showPlaces;
+    $("#layers").setAttribute("aria-pressed", showPlaces);
+    if (map.getLayer("kwm-places")) map.setLayoutProperty("kwm-places", "visibility", showPlaces ? "visible" : "none");
+    toast(showPlaces ? t("placesOn") : t("placesOff"));
+  };
+  $("#density").onclick = () => {
+    showDensity = !showDensity;
+    $("#density").setAttribute("aria-pressed", showDensity);
+    if (map.getLayer("kwm-ward-fill")) {
+      map.setPaintProperty("kwm-ward-fill", "fill-color", fillColor());
+      map.setPaintProperty("kwm-ward-fill", "fill-opacity", fillOpacity(theme === "dark"));
+    }
+    renderLegend();
+    toast(showDensity ? t("densOn") : t("densOff"));
+  };
+  function renderLegend() {
+    const el = $("#legend");
+    el.hidden = !showDensity;
+    if (!showDensity) return;
+    const stops = DENS.filter((_, i) => i % 2 === 1);
+    el.innerHTML = `<b>${t("densOn")}</b><div class="ramp">${stops.map((c) => `<i style="background:${c}"></i>`).join("")}</div>
+      <div class="ends"><span>${t("lgLow")}</span><span>${num("90,000+")} ${t("lgHigh")}</span></div><div class="ends"><span>${t("lgNone")}</span></div>`;
+  }
+  $("#lang").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("kwm-lang", lang); applyLang(); };
+  $("#locate").onclick = () => {
+    if (!navigator.geolocation) return toast(t("noLoc"));
+    toast(t("locating"));
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const pt = [pos.coords.longitude, pos.coords.latitude];
+      const f = wardAt(pt);
+      if (f) select(f, { point: pt }); else { toast(t("youOutside")); map.flyTo({ center: pt, zoom: 13 }); }
+    }, () => toast(t("locFail")), { enableHighAccuracy: true, timeout: 12000 });
+  };
+
+  /* ---------- search ---------- */
+  const q = $("#q"), list = $("#suggest");
+  let items = [], active = -1, timer, seq = 0, pendingPick = false;
+  function show(arr) {
+    items = arr.filter((x) => x.ward || x.pt); active = -1;
+    list.innerHTML = arr.map((it, i) => `<li role="option" data-i="${i}" ${it.ward || it.pt ? "" : 'aria-disabled="true"'}>${esc(it.title)}<small>${esc(it.sub || "")}</small></li>`).join("");
+    list.hidden = !arr.length;
+    if (pendingPick && items.length) { pendingPick = false; pick(items[0]); }
+  }
+  function pick(it) {
+    list.hidden = true; q.blur();
+    if (it.ward) { const f = data.wards.features.find((x) => x.properties.ward === it.ward); if (f) select(f); return; }
+    const f = wardAt(it.pt);
+    if (f) select(f, { point: it.pt }); else { toast(t("outside")); map.flyTo({ center: it.pt, zoom: 14 }); }
+  }
+  list.addEventListener("mousedown", (e) => { const li = e.target.closest("li"); if (li && !li.hasAttribute("aria-disabled")) { e.preventDefault(); pick(items[+li.dataset.i]); } });
+  async function runSearch(v) {
+    const my = ++seq;
+    show([{ title: t("searching") }]);
+    try {
+      const u = `https://photon.komoot.io/api/?q=${encodeURIComponent(v)}&limit=8&lang=en&bbox=${BBOX.join(",")}&lat=22.55&lon=88.36`;
+      const r = await (await fetch(u)).json();
+      if (my !== seq) return;
+      const res = r.features.filter((f) => wardAt(f.geometry.coordinates)).map((f) => {
+        const pr = f.properties, w = wardAt(f.geometry.coordinates).properties;
+        return { pt: f.geometry.coordinates, title: pr.name || pr.street || v,
+          sub: [pr.street && pr.name !== pr.street ? pr.street : "", pr.district || pr.locality, `${t("ward")} ${num(w.label)}`].filter(Boolean).join(" · ") };
+      });
+      show(res.length ? res : [{ title: t("noRes") }]);
+    } catch { if (my === seq) show([{ title: t("searchDown") }]); }
+  }
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); if (!items.length) return;
+      active = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      [...list.children].forEach((li, i) => li.setAttribute("aria-selected", i === active));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (items.length) pick(items[Math.max(active, 0)]);
+      else if (q.value.trim().length >= 3) { clearTimeout(timer); pendingPick = true; runSearch(q.value.trim()); }
+    } else if (e.key === "Escape") list.hidden = true;
+  });
+  q.addEventListener("input", () => {
+    clearTimeout(timer); pendingPick = false;
+    const v = q.value.trim().replace(/[০-৯]/g, (d) => BD.indexOf(d));
+    if (!v) { seq++; return show([]); }
+    if (/^\d{1,3}$/.test(v)) {
+      const n = +v;
+      return show(n >= 1 && n <= 144 ? [{ title: `${t("ward")} ${num(n)}`, sub: n >= 142 ? t("jokaShown") : t("kmc"), ward: n >= 142 ? 142 : n }]
+                                     : [{ title: t("wardRange") }]);
+    }
+    if (v.length < 3) return;
+    timer = setTimeout(() => runSearch(v), 250);
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".search")) list.hidden = true; });
+
+  /* ---------- 209-ward schedule ---------- */
+  const q209 = $("#q209"), r209 = $("#r209");
+  const SIDES = ["north", "south", "east", "west"];
+  const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  function hl(text, needle) {
+    if (!needle) return esc(text);
+    const re = new RegExp(needle.split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^a-z0-9]+"), "i");
+    const m = text.match(re);
+    return m ? esc(text.slice(0, m.index)) + "<mark>" + esc(m[0]) + "</mark>" + esc(text.slice(m.index + m[0].length)) : esc(text);
+  }
+  function render209(v) {
+    const n = norm(v.replace(/[০-৯]/g, (d) => BD.indexOf(d)));
+    if (!n) { r209.innerHTML = ""; return; }
+    const isNum = /^\d{1,3}$/.test(n);
+    const hits = Object.entries(data.s209).filter(([w, s]) => isNum ? w === n : SIDES.some((k) => s[k] && norm(s[k]).includes(n))).slice(0, 40);
+    r209.innerHTML = hits.length ? hits.map(([w, s]) => `
+      <div class="res"><h4>${t("newWard")} ${num(w)}</h4><dl>${SIDES.map((k) => `<dt>${t("side")[k]}</dt><dd>${hl(s[k] || "—", isNum ? "" : n)}</dd>`).join("")}</dl></div>`).join("")
+      + (hits.length === 40 ? `<p class="muted small">${t("first40")}</p>` : "")
+      : `<p class="muted">${esc(t("none209")(v))}</p>`;
+  }
+  q209.addEventListener("input", () => ready.then(() => render209(q209.value)));
+
+  /* ---------- tabs & panel ---------- */
+  function showTab(name) {
+    document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
+    document.querySelectorAll(".tab").forEach((s) => (s.hidden = s.id !== "tab-" + name));
+  }
+  document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { showTab(b.dataset.tab); $("#panel").classList.remove("min"); syncTools(); }));
+  $("#grip").onclick = () => { $("#panel").classList.toggle("min"); syncTools(); };
+  function syncTools() { document.body.classList.toggle("panel-min", $("#panel").classList.contains("min")); }
+  if (innerWidth <= 760 && !location.hash) { $("#panel").classList.add("min"); syncTools(); }
+
+  /* ---------- start ---------- */
+  ready.then(() => {
+    applyLang();
+    const m = location.hash.match(/ward=(\d+)/);
+    if (m) {
+      const n = +m[1], f = data.wards.features.find((x) => x.properties.ward === (n >= 142 && n <= 144 ? 142 : n));
+      if (f) (map.loaded() ? select(f) : map.once("idle", () => select(f)));
+    }
+  });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();

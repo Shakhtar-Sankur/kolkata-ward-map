@@ -1,0 +1,55 @@
+# Kolkata Ward Map
+
+**[shakhtar-sankur.github.io/kolkata-ward-map](https://shakhtar-sankur.github.io/kolkata-ward-map/)**
+
+A free, open map of all 144 wards and 16 boroughs of the Kolkata Municipal Corporation, in English and Bengali.
+
+- **Find your ward:** type an address, tap the map, or use your phone's location.
+- **Ward facts:** area and 2011 Census population, density and literacy for each ward, plus a city-wide density view.
+- **Print:** a one-page ward sheet for any ward.
+- **The notified 209 wards:** search the official Schedule II of 11 September 2026 for the roads that bound each new ward.
+- **Map tech:** vector maps with 3D buildings and light, detailed and dark styles. It installs on a phone like an app and works offline once opened.
+
+This is an independent public map. It is not an official site of the Kolkata Municipal Corporation or the State Election Commission, and for anything legal the Corporation's own records decide.
+
+## Data
+
+| Layer | Source | Licence |
+|---|---|---|
+| Wards 1–141 | [DataMeet Municipal Spatial Data](https://github.com/datameet/Municipal_Spatial_Data), via OpenCity/Bharatlas | CC BY-SA 2.5 IN |
+| Wards 142–144 (Joka) | City boundary minus wards 1–141. No open map of their separate lines exists, so they are shown together. | ODbL |
+| City boundary, public places | © OpenStreetMap contributors, downloaded 30 November 2026 | ODbL |
+| Population, density, literacy | Census of India 2011 (Primary Census Abstract), as cited on each ward's Wikipedia page | — |
+| Boroughs | The Corporation's borough–ward table | — |
+| 209-ward schedule | [Notification No. 1728/UDMA-15011(22)/57/2026-LS-MA SEC](https://www.kmcgov.in/KMCPortal/downloads/1728_UDMA_KMC_Act_Schedule_II_Amendment.pdf), 11 September 2026 | Public record |
+| Base map | [OpenFreeMap](https://openfreemap.org) (OpenMapTiles, OpenStreetMap) | ODbL |
+
+**Notes on the data**
+- **Overlaps:** where the source ward lines overlapped (about 2 hectares across the city), each sliver is given to one ward, so every point belongs to exactly one ward.
+- **Census figures:** the 141 wards add up exactly to Kolkata's official 2011 total of 4,496,694. Five ward pages had figures that disagreed internally, and the official city total shows which figure is right in each case: the totals are corrected for wards 121 and 123, and the men/women split is left out for wards 12, 13 and 29. Wards 142–144 were formed in 2012, after the Census, so they have no 2011 figures.
+- **Public places:** these are only what is mapped in OpenStreetMap, which is incomplete in Kolkata.
+
+Downloads are in [`data/`](data/): GeoJSON for wards, boroughs and labels, a CSV of all wards with their Census figures, and the 209-ward schedule as JSON.
+
+## Build scripts
+
+[`tools/`](tools/) holds the scripts that built `data/` from the sources listed above:
+- `parse_schedule.py` reads the 209-ward notification;
+- `parse_census.py` reads the Census figures and checks them against the official city total;
+- `build_data.py` cleans the ward lines and writes every file in `data/`.
+
+## Run it locally
+
+Any static web server works, for example:
+
+```
+python3 -m http.server
+```
+
+Then open <http://localhost:8000>.
+
+## Licence
+
+The code is under the MIT licence. Each data file keeps its source's licence, as listed above.
+
+Made in Kolkata by [Sankur Kundu](https://shakhtar-sankur.github.io).

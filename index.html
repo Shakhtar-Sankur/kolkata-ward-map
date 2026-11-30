@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kolkata Ward Map</title>
+<meta name="description" content="Find your Kolkata Municipal Corporation ward and borough on an open, independent map of all 144 wards, with the officially notified 209-ward schedule.">
+<meta name="theme-color" content="#0f5257">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f5257'/%3E%3Cpath d='M18 46V18l14 10 14-10v28l-14-10z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div id="map" role="application" aria-label="Map of Kolkata wards"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14"/><path d="M18 46V18l14 10 14-10v28l-14-10z"/></svg>
+    <div><strong data-t="brand">Kolkata Ward Map</strong><span data-t="sub">144 wards · 16 boroughs</span></div>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" autocomplete="off" spellcheck="false"
+           data-tp="ph" placeholder="Address, place or ward number" aria-label="Search an address, place or ward number">
+    <ul id="suggest" role="listbox" hidden></ul>
+  </div>
+</header>
+
+<div class="tools" role="toolbar" aria-label="Map tools">
+  <button id="locate" title="Find my ward" aria-label="Find my ward from my location">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  <button id="tilt" title="3D buildings" aria-label="Toggle 3D buildings" aria-pressed="false">3D</button>
+  <button id="theme" title="Map style" aria-label="Change map style">
+    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+  <button id="density" title="Population density" aria-label="Show population density" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg></button>
+  <button id="layers" title="Public places" aria-label="Show public places" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg></button>
+  <button id="lang" class="lang" title="Language">বাংলা</button>
+</div>
+<div id="legend" class="legend" hidden></div>
+
+<aside class="panel" id="panel" aria-label="Ward details">
+  <button class="grip" id="grip" aria-label="Expand or collapse panel"><span></span></button>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="ward" data-t="tWard">Ward</button>
+    <button role="tab" aria-selected="false" data-tab="new" data-t="tNew">New 209 wards</button>
+    <button role="tab" aria-selected="false" data-tab="about" data-t="tAbout">About &amp; data</button>
+  </nav>
+
+  <section class="tab" id="tab-ward" role="tabpanel">
+    <div id="ward-card" class="empty"></div>
+  </section>
+
+  <section class="tab" id="tab-new" role="tabpanel" hidden>
+    <div class="notice" data-t="n209"></div>
+    <label class="field"><span data-t="q209">Search a road, canal or railway in the official list</span>
+      <input id="q209" type="search" placeholder="e.g. Rash Behari Avenue" autocomplete="off"></label>
+    <div id="r209" class="results"></div>
+    <p class="muted small">The new ward lines will be drawn on this map only once each one is checked against the official text.
+      Source: <a href="https://www.kmcgov.in/KMCPortal/downloads/1728_UDMA_KMC_Act_Schedule_II_Amendment.pdf" target="_blank" rel="noopener">official notification (kmcgov.in)</a>.</p>
+  </section>
+
+  <section class="tab" id="tab-about" role="tabpanel" hidden>
+    <p><b>An independent public map.</b> Not an official site of the Kolkata Municipal Corporation or the
+      State Election Commission. For anything legal, the Corporation's own records decide.</p>
+    <h3>Data</h3>
+    <ul class="list">
+      <li><b>Wards 1–141:</b> DataMeet Municipal Spatial Data, via OpenCity/Bharatlas (CC BY-SA 2.5 IN). Where the source's lines overlapped (2 hectares across the city), each sliver is given to one ward so every point belongs to exactly one ward.</li>
+      <li><b>Wards 142–144 (Joka):</b> no open map of their separate lines exists, so they are shown together as one area: the city boundary minus wards 1–141.</li>
+      <li><b>City boundary, streets and public places:</b> © OpenStreetMap contributors (ODbL), downloaded 30 November 2026. Public places are only those mapped in OpenStreetMap, which is incomplete.</li>
+      <li><b>Population, density, literacy:</b> Census of India 2011 (Primary Census Abstract), as cited on each ward's Wikipedia page. Density is the 2011 population divided by the ward's mapped area. The 141 wards add up exactly to Kolkata's official 2011 total of 4,496,694. Five ward pages had figures that disagreed internally; the official city total shows which figure is right in each case (totals corrected for wards 121 and 123; the men/women split left out for wards 12, 13 and 29). Wards 142–144 were formed in 2012, after the Census.</li>
+      <li><b>Boroughs:</b> the Corporation's borough–ward table.</li>
+      <li><b>209-ward schedule:</b> text of the State's notification of 11 September 2026.</li>
+      <li><b>Map:</b> MapLibre GL, OpenFreeMap vector tiles, address search by Photon (komoot).</li>
+    </ul>
+    <h3>Download</h3>
+    <p class="dl">
+      <a href="data/wards144.geojson" download>Wards (GeoJSON)</a>
+      <a href="data/boroughs.geojson" download>Boroughs (GeoJSON)</a>
+      <a href="data/wards144.csv" download>Ward list with Census figures (CSV)</a>
+      <a href="data/schedule209.json" download>209-ward schedule (JSON)</a>
+    </p>
+    <p class="muted small">Open source. Made in Kolkata by <a href="https://shakhtar-sankur.github.io" target="_blank" rel="noopener">Sankur Kundu</a>.</p>
+  </section>
+</aside>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
