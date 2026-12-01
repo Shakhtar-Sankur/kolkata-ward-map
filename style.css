@@ -8,16 +8,16 @@
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#16100b; --panel:#211811f2; --panel-solid:#241a12; --ink:#f2e7d3; --muted:#b9a185; --line:#43321f;
+    --bg:#2b221b; --panel:#2f251df2; --panel-solid:#33281f; --ink:#f2e7d3; --muted:#b9a185; --line:#55432f;
     --accent:#e0805b; --accent-ink:#1b0f08; --green:#8cc4a5; --green-ink:#10241b; --gold:#d6b066;
-    --chip:#2e2218; --warn-bg:#2c2312; --warn-line:#7d6421; --shadow:0 10px 28px #000a;
+    --chip:#3d3025; --warn-bg:#2c2312; --warn-line:#7d6421; --shadow:0 10px 28px #000a;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#16100b; --panel:#211811f2; --panel-solid:#241a12; --ink:#f2e7d3; --muted:#b9a185; --line:#43321f;
+  --bg:#2b221b; --panel:#2f251df2; --panel-solid:#33281f; --ink:#f2e7d3; --muted:#b9a185; --line:#55432f;
   --accent:#e0805b; --accent-ink:#1b0f08; --green:#8cc4a5; --green-ink:#10241b; --gold:#d6b066;
-  --chip:#2e2218; --warn-bg:#2c2312; --warn-line:#7d6421; --shadow:0 10px 28px #000a;
+  --chip:#3d3025; --warn-bg:#2c2312; --warn-line:#7d6421; --shadow:0 10px 28px #000a;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -132,9 +132,18 @@ mark{background:#f2d58a;color:#2b1d14;border-radius:3px;padding:0 2px}
   body.panel-min .tools{bottom:138px}
   .wardno b{font-size:48px}
 }
+.modes{position:absolute;right:54px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--panel-solid);
+  border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:184px;z-index:4}
+.modes[hidden]{display:none}
+.tools .modes button{width:auto;height:auto;display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:8px;
+  background:transparent;box-shadow:none;font:600 14px/1.2 var(--serif);color:var(--ink);text-align:left;justify-content:flex-start}
+.tools .modes button:hover{background:var(--chip)}
+.tools .modes button[aria-checked="true"]{background:var(--accent);color:var(--accent-ink)}
+.tools .modes svg{width:18px;height:18px;flex:none}
 body.fullmap .panel,body.fullmap .legend,body.fullmap .brand{display:none!important}
 body.fullmap #full svg path{d:path("M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5")}
 @media (max-width:760px){body.fullmap .tools{bottom:16px}}
+@media (max-width:760px){.modes{right:98px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 :lang(bn) body, html:lang(bn){font-family:"Noto Sans Bengali",system-ui,sans-serif}

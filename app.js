@@ -15,10 +15,10 @@
   const DENS = [0, "#f6ecd6", 10000, "#ecd2a8", 20000, "#dfae78", 40000, "#c9814f", 60000, "#a8532f", 90000, "#6e2a17"];
   // paper-toned basemap: [light, dark] colours for each kind of base layer
   const BASE = {
-    background: ["#efe5cf", "#16100b"], water: ["#b7cbc3", "#1d2f2e"], waterway: ["#9fbab1", "#284140"],
-    park: ["#d5dbb8", "#1f2a1a"], wood: ["#cfd8b0", "#1d2918"], residential: ["#ebdfc6", "#1c150f"],
-    building: ["#e2d3b6", "#2a2017"], road: ["#fbf6ea", "#3a2d21"], casing: ["#dccaa6", "#2a2017"],
-    rail: ["#b8a284", "#5a4632"], label: ["#6b5340", "#bda587"], halo: ["#f4ecdb", "#16100b"],
+    background: ["#efe5cf", "#2b221b"], water: ["#b7cbc3", "#2f4f4c"], waterway: ["#9fbab1", "#3f6460"],
+    park: ["#d5dbb8", "#34402a"], wood: ["#cfd8b0", "#324029"], residential: ["#ebdfc6", "#30261e"],
+    building: ["#e2d3b6", "#41342a"], road: ["#fbf6ea", "#6a5747"], casing: ["#dccaa6", "#3a2e25"],
+    rail: ["#b8a284", "#8a7560"], label: ["#6b5340", "#e3d2b8"], halo: ["#f4ecdb", "#2b221b"],
   };
   const $ = (s) => document.querySelector(s);
   const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } },
@@ -116,11 +116,12 @@
     renderCard(selected != null ? data.wards.features.find((f) => f.id === selected) : null);
     if ($("#q209").value) render209($("#q209").value);
     renderLegend();
+    if (typeof syncModes === "function") syncModes();
   }
 
   /* ---------- state & map ---------- */
   const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
-  let theme = store.get("kwm-theme") || (prefersDark ? "dark" : "light");
+  let theme = store.get("kwm-theme") || "light";  // the paper map is the default; dark only when chosen
   let tilted = false, showPlaces = false, showDensity = false, selected = null, hovered = null;
   const data = {};
   document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
@@ -152,8 +153,8 @@
   const densColor = () => ["case", ["has", "density"], ["interpolate", ["linear"], ["get", "density"], ...DENS], "#cccccc"];
   function fillColor() { return showDensity ? densColor() : boroughColor(); }
   function fillOpacity(dark) {
-    const base = showDensity ? .62 : (dark ? .14 : .11);
-    return ["case", ["boolean", ["feature-state", "sel"], false], showDensity ? .8 : (dark ? .26 : .38),
+    const base = showDensity ? .62 : (dark ? .24 : .11);
+    return ["case", ["boolean", ["feature-state", "sel"], false], showDensity ? .8 : (dark ? .45 : .38),
                     ["boolean", ["feature-state", "multi"], false], showDensity ? .8 : (dark ? .40 : .34),
                     ["boolean", ["feature-state", "hover"], false], showDensity ? .74 : (dark ? .30 : .26), base];
   }
@@ -188,7 +189,7 @@
       paint: { "line-color": dark ? "#d6b066" : "#a98236", "line-width": 3.5, "line-opacity": .7, "line-blur": .6 } }, before);
     map.addLayer({ id: "kwm-ward-fill", type: "fill", source: "wards",
       paint: { "fill-color": fillColor(), "fill-opacity": fillOpacity(dark) } }, before);
-    const wl = { "line-color": dark ? "#d9c6a8" : "#5a4330", "line-opacity": .55,
+    const wl = { "line-color": dark ? "#f2e7d3" : "#5a4330", "line-opacity": .7,
                  "line-width": ["interpolate", ["linear"], ["zoom"], 11, .4, 15, 1.4] };
     map.addLayer({ id: "kwm-ward-line", type: "line", source: "wards", filter: ["!=", ["get", "joka"], true], paint: wl }, before);
     map.addLayer({ id: "kwm-joka-line", type: "line", source: "wards", filter: ["==", ["get", "joka"], true],
@@ -427,13 +428,34 @@
     if (animate) { map.easeTo({ pitch: on ? 55 : 0, bearing: on ? -17 : 0, zoom: on ? Math.max(map.getZoom(), 15) : map.getZoom(), duration: 900 }); toast(t("m3d")); }
   }
   $("#tilt").onclick = () => set3D(!tilted);
-  $("#theme").onclick = () => {
-    theme = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
+  const MODE_ICON = {"light": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg>", "detail": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z\"/><path d=\"M9 4v14M15 6v14\"/></svg>", "dark": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z\"/></svg>"};
+  function syncModes() {
+    $("#theme").innerHTML = MODE_ICON[theme];
+    $("#theme").title = t({ light: "mLight", detail: "mDetail", dark: "mDark" }[theme]);
+    document.querySelectorAll("#modes button").forEach((b) => b.setAttribute("aria-checked", b.dataset.mode === theme));
+  }
+  function setMode(mode) {
+    closeModes();
+    if (mode === theme) return;
+    theme = mode;
     store.set("kwm-theme", theme);
     document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
     map.setStyle(STYLES[theme], { diff: false });
+    syncModes();
     toast(t({ light: "mLight", detail: "mDetail", dark: "mDark" }[theme]));
+  }
+  function closeModes() { $("#modes").hidden = true; $("#theme").setAttribute("aria-expanded", "false"); }
+  $("#theme").onclick = (e) => {
+    e.stopPropagation();
+    const menu = $("#modes"), open = menu.hidden;
+    if (open) { menu.style.top = $("#theme").offsetTop + "px"; menu.hidden = false; $("#theme").setAttribute("aria-expanded", "true");
+      (menu.querySelector('[aria-checked="true"]') || menu.querySelector("button")).focus(); }
+    else closeModes();
   };
+  document.querySelectorAll("#modes button").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); setMode(b.dataset.mode); }));
+  document.addEventListener("click", (e) => { if (!$("#modes").hidden && !e.target.closest("#modes")) closeModes(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modes").hidden) { closeModes(); $("#theme").focus(); } });
+  syncModes();
   $("#layers").onclick = () => {
     showPlaces = !showPlaces;
     $("#layers").setAttribute("aria-pressed", showPlaces);
