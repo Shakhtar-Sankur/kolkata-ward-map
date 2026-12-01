@@ -9,10 +9,17 @@
   const ORDER = ["light", "detail", "dark"];
   const BBOX = [88.22, 22.42, 88.48, 22.65];
   const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI"];
-  const BCOL = ["#1f77b4","#e8743b","#2ca58d","#d1495b","#8e6cc2","#b07d2b","#3d9be9","#c7537f",
-                "#5aa02c","#9a6b52","#00a3a3","#d6a400","#6b7fd7","#e05a2b","#4f9d69","#a05195"];
-  const PCOL = { Education:"#3d6fd6", Health:"#d64545", Safety:"#2f2f8f", Civic:"#8a5a00", Market:"#c47a00", Park:"#2e8b57" };
-  const DENS = [0, "#fff3d6", 10000, "#fdd49e", 20000, "#fdae6b", 40000, "#f16913", 60000, "#d94801", 90000, "#8c2d04"];
+  const BCOL = ["#b5532f","#c9962b","#6f8f5a","#2f5d4a","#3f4f8a","#7c4a6b","#8f3b2e","#2f7a78",
+                "#b8862b","#7a7a3a","#a4572a","#50708f","#b4626a","#4f7550","#7a5a3c","#6e2f3f"];
+  const PCOL = { Education:"#3f4f8a", Health:"#a8432a", Safety:"#2b1d14", Civic:"#a98236", Market:"#c9962b", Park:"#2f5d4a" };
+  const DENS = [0, "#f6ecd6", 10000, "#ecd2a8", 20000, "#dfae78", 40000, "#c9814f", 60000, "#a8532f", 90000, "#6e2a17"];
+  // paper-toned basemap: [light, dark] colours for each kind of base layer
+  const BASE = {
+    background: ["#efe5cf", "#16100b"], water: ["#b7cbc3", "#1d2f2e"], waterway: ["#9fbab1", "#284140"],
+    park: ["#d5dbb8", "#1f2a1a"], wood: ["#cfd8b0", "#1d2918"], residential: ["#ebdfc6", "#1c150f"],
+    building: ["#e2d3b6", "#2a2017"], road: ["#fbf6ea", "#3a2d21"], casing: ["#dccaa6", "#2a2017"],
+    rail: ["#b8a284", "#5a4632"], label: ["#6b5340", "#bda587"], halo: ["#f4ecdb", "#16100b"],
+  };
   const $ = (s) => document.querySelector(s);
   const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } },
                   set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
@@ -36,7 +43,7 @@
       youOutside: "You seem to be outside the Kolkata Municipal Corporation area",
       searching: "Searching…", noRes: "No match in Kolkata", searchDown: "Search is not available right now",
       wardRange: "Wards run from 1 to 144 (1 to 209 in the notified list)", kmc: "Kolkata Municipal Corporation", jokaShown: "Joka (shown with wards 142–144)",
-      mFull: "Full map", mPanel: "Panel shown", m3d: "3D buildings", mLight: "Light map", mDetail: "Detailed map", mDark: "Dark map",
+      recL: "Ward record", recR: "Kolkata · কলকাতা", mFull: "Full map", mPanel: "Panel shown", m3d: "3D buildings", mLight: "Light map", mDetail: "Detailed map", mDark: "Dark map",
       placesOn: "Public places on (zoom in to see)", placesOff: "Public places off",
       densOn: "Population density, 2011 Census", densOff: "Borough colours",
       lgLow: "fewer", lgHigh: "more people per km²", lgNone: "Grey: no 2011 figures (Joka, formed 2012)",
@@ -69,7 +76,7 @@
       youOutside: "আপনি সম্ভবত কলকাতা পুরসভা এলাকার বাইরে আছেন",
       searching: "খোঁজা হচ্ছে…", noRes: "কলকাতায় কিছু পাওয়া গেল না", searchDown: "এখন খোঁজা যাচ্ছে না",
       wardRange: "ওয়ার্ড নম্বর ১ থেকে ১৪৪ (বিজ্ঞাপিত তালিকায় ১ থেকে ২০৯)", kmc: "কলকাতা পুরসভা", jokaShown: "জোকা (১৪২–১৪৪ একসঙ্গে)",
-      mFull: "পুরো ম্যাপ", mPanel: "প্যানেল দেখানো হচ্ছে", m3d: "থ্রিডি বাড়ি", mLight: "হালকা ম্যাপ", mDetail: "বিস্তারিত ম্যাপ", mDark: "গাঢ় ম্যাপ",
+      recL: "ওয়ার্ড পরিচয়", recR: "কলকাতা · Kolkata", mFull: "পুরো ম্যাপ", mPanel: "প্যানেল দেখানো হচ্ছে", m3d: "থ্রিডি বাড়ি", mLight: "হালকা ম্যাপ", mDetail: "বিস্তারিত ম্যাপ", mDark: "গাঢ় ম্যাপ",
       placesOn: "জনপরিষেবা দেখানো হচ্ছে (জুম করুন)", placesOff: "জনপরিষেবা বন্ধ",
       densOn: "জনঘনত্ব, ২০১১ জনগণনা", densOff: "বরো অনুযায়ী রং",
       lgLow: "কম", lgHigh: "বেশি জন প্রতি বর্গকিমি", lgNone: "ধূসর: ২০১১-র তথ্য নেই (জোকা, ২০১২-তে তৈরি)",
@@ -146,13 +153,31 @@
   function fillColor() { return showDensity ? densColor() : boroughColor(); }
   function fillOpacity(dark) {
     const base = showDensity ? .62 : (dark ? .14 : .11);
-    return ["case", ["boolean", ["feature-state", "sel"], false], showDensity ? .8 : (dark ? .42 : .38),
+    return ["case", ["boolean", ["feature-state", "sel"], false], showDensity ? .8 : (dark ? .26 : .38),
                     ["boolean", ["feature-state", "multi"], false], showDensity ? .8 : (dark ? .40 : .34),
                     ["boolean", ["feature-state", "hover"], false], showDensity ? .74 : (dark ? .30 : .26), base];
   }
 
+  function paintBase(dark) {
+    if (theme === "detail") return;
+    const k = dark ? 1 : 0, set = (id, prop, v) => { try { map.setPaintProperty(id, prop, v); } catch {} };
+    for (const l of map.getStyle().layers) {
+      const sl = l["source-layer"] || "", id = l.id;
+      if (l.type === "background") set(id, "background-color", BASE.background[k]);
+      else if (l.type === "fill" && sl === "water") set(id, "fill-color", BASE.water[k]);
+      else if (l.type === "fill" && sl === "park") set(id, "fill-color", BASE.park[k]);
+      else if (l.type === "fill" && sl === "landcover") set(id, "fill-color", BASE.wood[k]);
+      else if (l.type === "fill" && sl === "landuse") set(id, "fill-color", BASE.residential[k]);
+      else if (l.type === "fill" && sl === "building") set(id, "fill-color", BASE.building[k]);
+      else if (l.type === "line" && sl === "waterway") set(id, "line-color", BASE.waterway[k]);
+      else if (l.type === "line" && sl === "transportation")
+        set(id, "line-color", /rail/.test(id) ? BASE.rail[k] : /casing/.test(id) ? BASE.casing[k] : BASE.road[k]);
+      else if (l.type === "symbol") { set(id, "text-color", BASE.label[k]); set(id, "text-halo-color", BASE.halo[k]); }
+    }
+  }
   function addLayers() {
     const dark = theme === "dark";
+    paintBase(dark);
     const before = firstSymbol();
     for (const l of map.getStyle().layers) if (l["source-layer"] === "boundary") map.setLayoutProperty(l.id, "visibility", "none");
     const src = (id, d, extra = {}) => { if (!map.getSource(id)) map.addSource(id, { type: "geojson", data: d, ...extra }); };
@@ -160,24 +185,24 @@
     src("boroughs", data.boroughs); src("labels", data.labels); src("places", data.places || { type: "FeatureCollection", features: [] }); src("city", data.city);
 
     map.addLayer({ id: "kwm-city", type: "line", source: "city",
-      paint: { "line-color": dark ? "#5cc2bb" : "#0f5257", "line-width": 3, "line-opacity": .55, "line-blur": 1 } }, before);
+      paint: { "line-color": dark ? "#d6b066" : "#a98236", "line-width": 3.5, "line-opacity": .7, "line-blur": .6 } }, before);
     map.addLayer({ id: "kwm-ward-fill", type: "fill", source: "wards",
       paint: { "fill-color": fillColor(), "fill-opacity": fillOpacity(dark) } }, before);
-    const wl = { "line-color": dark ? "#c9d6d4" : "#33413f", "line-opacity": .55,
+    const wl = { "line-color": dark ? "#d9c6a8" : "#5a4330", "line-opacity": .55,
                  "line-width": ["interpolate", ["linear"], ["zoom"], 11, .4, 15, 1.4] };
     map.addLayer({ id: "kwm-ward-line", type: "line", source: "wards", filter: ["!=", ["get", "joka"], true], paint: wl }, before);
     map.addLayer({ id: "kwm-joka-line", type: "line", source: "wards", filter: ["==", ["get", "joka"], true],
       paint: { ...wl, "line-opacity": .8, "line-dasharray": [2, 1.5] } }, before);
     map.addLayer({ id: "kwm-borough-line", type: "line", source: "boroughs",
-      paint: { "line-color": dark ? "#e7efed" : "#15201f", "line-opacity": .7,
+      paint: { "line-color": dark ? "#8cc4a5" : "#1f4a3a", "line-opacity": .85,
                "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.2, 15, 3] } }, before);
     map.addLayer({ id: "kwm-ward-sel", type: "line", source: "wards",
-      paint: { "line-color": dark ? "#ffd166" : "#0f5257",
+      paint: { "line-color": dark ? "#e0805b" : "#a8432a",
                "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 4, ["boolean", ["feature-state", "multi"], false], 2.5, 0] } }, before);
     if (!map.getLayer("building-3d")) {
       map.addLayer({ id: "kwm-3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 13,
         layout: { visibility: tilted ? "visible" : "none" },
-        paint: { "fill-extrusion-color": dark ? "#2b3837" : "#d9dedc",
+        paint: { "fill-extrusion-color": dark ? "#3a2c20" : "#dcc9a6",
                  "fill-extrusion-height": ["coalesce", ["get", "render_height"], 9],
                  "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": .85 } }, before);
     }
@@ -185,11 +210,11 @@
       layout: { visibility: showPlaces ? "visible" : "none" },
       paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 7],
                "circle-color": ["match", ["get", "cat"], ...Object.entries(PCOL).flat(), "#777"],
-               "circle-stroke-color": dark ? "#0e1414" : "#fff", "circle-stroke-width": 1.5 } });
+               "circle-stroke-color": dark ? "#16100b" : "#fcf7ec", "circle-stroke-width": 1.5 } });
     map.addLayer({ id: "kwm-labels", type: "symbol", source: "labels",
       layout: { "text-field": labelExpr(), "text-font": ["Noto Sans Bold"],
                 "text-size": ["interpolate", ["linear"], ["zoom"], 11, 10, 13, 13, 16, 18], "text-padding": 1 },
-      paint: { "text-color": dark ? "#f2f7f6" : "#102020", "text-halo-color": dark ? "#0e1414" : "#ffffff", "text-halo-width": 1.6 } });
+      paint: { "text-color": dark ? "#f2e7d3" : "#2b1d14", "text-halo-color": dark ? "#16100b" : "#f8f1e1", "text-halo-width": 1.8 } });
     if (selected != null) map.setFeatureState({ source: "wards", id: selected }, { sel: true });
     multi.forEach((id) => map.setFeatureState({ source: "wards", id }, { multi: true }));
     set3D(tilted, false);
@@ -255,7 +280,7 @@
       map.fitBounds(bboxOf(f), { padding: pad, maxZoom: 15.5, duration: 900, pitch: tilted ? 55 : 0 });
     }
     if (marker) { marker.remove(); marker = null; }
-    if (opts.point) marker = new maplibregl.Marker({ color: "#d1495b" }).setLngLat(opts.point).addTo(map);
+    if (opts.point) marker = new maplibregl.Marker({ color: "#a8432a" }).setLngLat(opts.point).addTo(map);
     history.replaceState(null, "", f ? `#ward=${f.properties.ward}` : location.pathname);
     if (f && document.body.classList.contains("fullmap")) toast(`${t("ward")} ${num(f.properties.label)} · ${t("borough")} ${f.properties.borough}`);
     showTab("ward");
@@ -347,18 +372,22 @@
                      [t("lit"), p.literacy ? p.literacy + "%" : "—"]] : []),
       ];
       w.document.write(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>Ward ${esc(p.label)} · Kolkata Ward Map</title>
-        <style>@page{size:A4;margin:14mm}body{font:12pt/1.4 system-ui,"Noto Sans Bengali",sans-serif;color:#111;margin:0}
-        h1{font-size:26pt;margin:0}h1 small{font-size:12pt;color:#555;font-weight:400}
-        img{width:100%;border:1px solid #ccc;border-radius:6px;margin:10px 0}
-        table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #ddd;padding:6px 4px}td:first-child{color:#555;width:45%}
-        .f{font-size:9pt;color:#666;margin-top:12px}</style></head><body>
-        <h1>${esc(t("ward"))} ${esc(num(p.label))} <small>· ${esc(t("kmc"))}</small></h1>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Tiro+Bangla&display=swap">
+        <style>@page{size:A4;margin:14mm}body{font:11.5pt/1.45 system-ui,"Noto Sans Bengali",sans-serif;color:#2b1d14;margin:0}
+        .bar{height:5px;background:linear-gradient(90deg,#a8432a 0 60%,#a98236 60% 72%,#1f4a3a 72%);margin-bottom:8px}
+        .k{display:flex;justify-content:space-between;font-size:8.5pt;letter-spacing:.16em;text-transform:uppercase;color:#7a6350}.k b{color:#a8432a}
+        h1{font:600 40pt/1 Fraunces,"Tiro Bangla",Georgia,serif;color:#a8432a;margin:6px 0 0}h1 small{font:italic 500 15pt Fraunces,Georgia,serif;color:#7a6350}
+        img{width:100%;border:1px solid #dcc8a5;border-radius:6px;margin:10px 0}
+        table{border-collapse:collapse;width:100%}td{border-bottom:1px dotted #cdb894;padding:6px 4px;vertical-align:top}td:first-child{color:#7a6350;width:40%}
+        .f{font-size:8.5pt;color:#7a6350;margin-top:12px;border-top:1px solid #dcc8a5;padding-top:6px}</style></head><body>
+        <div class="bar"></div><div class="k"><span>${esc(t("recL"))}</span><b>${esc(t("recR"))}</b></div>
+        <h1>${esc(num(p.label))} <small>${esc(t("ward"))} · ${esc(t("kmc"))}</small></h1>
         <img src="${img}" alt="Map of ward ${esc(p.label)}">
         <table>${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</table>
         ${p.joka ? `<p>${esc(t("jokaNote"))}</p>` : ""}
         <p class="f">${esc(location.origin + location.pathname)}#ward=${p.ward} · Printed ${new Date().toLocaleDateString("en-IN")}.
         Independent public map, not an official Corporation document. Wards: DataMeet (CC BY-SA 2.5 IN). Map © OpenStreetMap contributors, OpenFreeMap.</p>
-        <script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);
+        <script>window.onload=()=>(document.fonts ? document.fonts.ready : Promise.resolve()).then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);
       w.document.close();
     };
     map.once("idle", shoot);
@@ -572,7 +601,8 @@
     const qq = normQ(v);
     try {
       const u = `https://photon.komoot.io/api/?q=${encodeURIComponent(v)}&limit=8&lang=en&lat=22.55&lon=88.36&bbox=88.1,22.3,88.6,22.8`;
-      const r = await (await fetch(u)).json();
+      const get = async () => { const res = await fetch(u); if (!res.ok) throw new Error(res.status); return res.json(); };
+      const r = await get().catch(() => new Promise((ok) => setTimeout(ok, 700)).then(() => { if (my !== seq) throw new Error("stale"); return get(); }));
       if (my !== seq) return;
       const seen = new Set(lastLocal.map((x) => x.title.toLowerCase()));
       const res = [];

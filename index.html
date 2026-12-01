@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kolkata Ward Map</title>
 <meta name="description" content="Find your Kolkata Municipal Corporation ward and borough on an open, independent map of all 144 wards, with the officially notified 209-ward schedule.">
-<meta name="theme-color" content="#0f5257">
+<meta name="theme-color" content="#efe5cf">
 <link rel="canonical" href="https://shakhtar-sankur.github.io/kolkata-ward-map/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kolkata Ward Map">
@@ -24,6 +24,9 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="preload" href="data/wards144.geojson" as="fetch" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500&family=Tiro+Bangla&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -34,7 +37,7 @@
 
 <header class="topbar">
   <div class="brand">
-    <img src="logo.svg" alt="" width="34" height="34">
+    <img src="logo.svg" alt="" width="36" height="36">
     <div><strong data-t="brand">Kolkata Ward Map</strong><span data-t="sub">144 wards · 16 boroughs</span></div>
   </div>
   <div class="search">
@@ -63,6 +66,7 @@
 
 <aside class="panel min" id="panel" aria-label="Ward details">
   <button class="grip" id="grip" aria-label="Expand or collapse panel"><span></span></button>
+  <div class="record" aria-hidden="true"><span data-t="recL">Ward record</span><b data-t="recR">Kolkata · কলকাতা</b></div>
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="ward" data-t="tWard">Ward</button>
     <button role="tab" aria-selected="false" data-tab="new" data-t="tNew">New 209 wards</button>
