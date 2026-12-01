@@ -36,7 +36,7 @@
       youOutside: "You seem to be outside the Kolkata Municipal Corporation area",
       searching: "Searching…", noRes: "No match in Kolkata", searchDown: "Search is not available right now",
       wardRange: "Wards run from 1 to 144 (1 to 209 in the notified list)", kmc: "Kolkata Municipal Corporation", jokaShown: "Joka (shown with wards 142–144)",
-      m3d: "3D buildings", mLight: "Light map", mDetail: "Detailed map", mDark: "Dark map",
+      mFull: "Full map", mPanel: "Panel shown", m3d: "3D buildings", mLight: "Light map", mDetail: "Detailed map", mDark: "Dark map",
       placesOn: "Public places on (zoom in to see)", placesOff: "Public places off",
       densOn: "Population density, 2011 Census", densOff: "Borough colours",
       lgLow: "fewer", lgHigh: "more people per km²", lgNone: "Grey: no 2011 figures (Joka, formed 2012)",
@@ -69,7 +69,7 @@
       youOutside: "আপনি সম্ভবত কলকাতা পুরসভা এলাকার বাইরে আছেন",
       searching: "খোঁজা হচ্ছে…", noRes: "কলকাতায় কিছু পাওয়া গেল না", searchDown: "এখন খোঁজা যাচ্ছে না",
       wardRange: "ওয়ার্ড নম্বর ১ থেকে ১৪৪ (বিজ্ঞাপিত তালিকায় ১ থেকে ২০৯)", kmc: "কলকাতা পুরসভা", jokaShown: "জোকা (১৪২–১৪৪ একসঙ্গে)",
-      m3d: "থ্রিডি বাড়ি", mLight: "হালকা ম্যাপ", mDetail: "বিস্তারিত ম্যাপ", mDark: "গাঢ় ম্যাপ",
+      mFull: "পুরো ম্যাপ", mPanel: "প্যানেল দেখানো হচ্ছে", m3d: "থ্রিডি বাড়ি", mLight: "হালকা ম্যাপ", mDetail: "বিস্তারিত ম্যাপ", mDark: "গাঢ় ম্যাপ",
       placesOn: "জনপরিষেবা দেখানো হচ্ছে (জুম করুন)", placesOff: "জনপরিষেবা বন্ধ",
       densOn: "জনঘনত্ব, ২০১১ জনগণনা", densOff: "বরো অনুযায়ী রং",
       lgLow: "কম", lgHigh: "বেশি জন প্রতি বর্গকিমি", lgNone: "ধূসর: ২০১১-র তথ্য নেই (জোকা, ২০১২-তে তৈরি)",
@@ -250,12 +250,14 @@
     lastPoint = opts.point || null;
     renderCard(f);
     if (f && opts.fly !== false) {
-      const pad = innerWidth > 760 ? { left: 420, right: 70, top: 90, bottom: 40 } : { left: 30, right: 30, top: 130, bottom: innerHeight * .48 };
+      const full = document.body.classList.contains("fullmap");
+      const pad = full ? { left: 60, right: 70, top: 90, bottom: 40 } : innerWidth > 760 ? { left: 420, right: 70, top: 90, bottom: 40 } : { left: 30, right: 30, top: 130, bottom: innerHeight * .48 };
       map.fitBounds(bboxOf(f), { padding: pad, maxZoom: 15.5, duration: 900, pitch: tilted ? 55 : 0 });
     }
     if (marker) { marker.remove(); marker = null; }
     if (opts.point) marker = new maplibregl.Marker({ color: "#d1495b" }).setLngLat(opts.point).addTo(map);
     history.replaceState(null, "", f ? `#ward=${f.properties.ward}` : location.pathname);
+    if (f && document.body.classList.contains("fullmap")) toast(`${t("ward")} ${num(f.properties.label)} · ${t("borough")} ${f.properties.borough}`);
     showTab("ward");
     if (innerWidth <= 760) { $("#panel").classList.remove("min"); syncTools(); }
   }
@@ -560,8 +562,11 @@
   list.addEventListener("mousedown", (e) => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); pick(items[+li.dataset.i]); } });
   function placeScore(name, qq) {
     const n = name.toLowerCase();
-    return n === qq ? 97 : n.startsWith(qq) ? 84 : n.includes(qq) ? 72 : sim(qq, n) > .5 ? 60 : 48;
+    const toks = qq.split(" ").filter(Boolean);
+    return n === qq ? 97 : n.startsWith(qq) ? 84 : n.includes(qq) ? 72 : toks.length > 1 && toks.every((w) => n.includes(w)) ? 70 : sim(qq, n) > .5 ? 60 : 48;
   }
+  const KEY_PLACES = /^(hospital|clinic|university|college|school|station|halt|bus_station|ferry_terminal|stadium|museum|police|townhall|courthouse|place_of_worship|attraction|park)$/;
+  const MINOR_PLACES = /^(taxi|parking|fuel|atm|toilets|vending_machine|bench|waste_basket|shelter)$/;
   async function places(v, pin) {
     const my = ++seq; placesBusy = true;
     const qq = normQ(v);
@@ -576,8 +581,10 @@
         if (seen.has(name.toLowerCase())) continue; seen.add(name.toLowerCase());
         const where = [pr.street && pr.name !== pr.street ? pr.street : "", pr.district || pr.locality || pr.city].filter(Boolean).join(" · ");
         if (pin && pr.postcode && !qq.startsWith(String(pr.postcode))) continue;
-        res.push(w ? { sc: pin ? 90 : placeScore(name, qq), pt: c, type: "place", title: pin ? `PIN ${pr.postcode} · ${name}` : name, sub: [where, `${t("ward")} ${num(w.properties.label)}`].filter(Boolean).join(" · ") }
-                   : { sc: placeScore(name, qq) - 25, pt: c, type: "outside", outside: true, title: name, sub: [where, t("outsideShort")].filter(Boolean).join(" · ") });
+        const code = pr.postcode || (/^7\d{5}$/.test(name) ? name : qq.slice(0, 6));
+        const imp = KEY_PLACES.test(pr.osm_value || "") ? 8 : MINOR_PLACES.test(pr.osm_value || "") ? -10 : 0;
+        res.push(w ? { sc: pin ? 90 : placeScore(name, qq) + imp, pt: c, type: "place", title: pin ? (name === code ? `PIN ${code}` : `PIN ${code} · ${name}`) : name, sub: [where, `${t("ward")} ${num(w.properties.label)}`].filter(Boolean).join(" · ") }
+                   : { sc: placeScore(name, qq) + imp - 25, pt: c, type: "outside", outside: true, title: name, sub: [where, t("outsideShort")].filter(Boolean).join(" · ") });
       }
       placesBusy = false;
       const all = [...lastLocal, ...res].sort((a, b) => b.sc - a.sc).slice(0, 10);
@@ -587,7 +594,7 @@
   function runSearch(v) {
     const qk = quick(v);
     if (qk === "pin") { lastLocal = []; render([], true); clearTimeout(timer); timer = setTimeout(() => places(v.trim() + " Kolkata", true), 150); return; }
-    if (qk) { seq++; placesBusy = false; return render(qk); }
+    if (qk) { seq++; clearTimeout(timer); placesBusy = false; return render(qk); }
     lastLocal = localSearch(v);
     const online = v.trim().length >= 3;
     render(lastLocal, online);
@@ -640,6 +647,19 @@
   document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { showTab(b.dataset.tab); $("#panel").classList.remove("min"); syncTools(); }));
   $("#grip").onclick = () => { $("#panel").classList.toggle("min"); syncTools(); };
   function syncTools() { document.body.classList.toggle("panel-min", $("#panel").classList.contains("min")); }
+  function setFull(on) {
+    document.body.classList.toggle("fullmap", on);
+    $("#full").setAttribute("aria-pressed", on);
+    $("#full").title = (on ? t("mPanel") : t("mFull")) + " (F)";
+    if (!on && innerWidth <= 760) { $("#panel").classList.remove("min"); syncTools(); }
+  }
+  $("#full").onclick = () => { setFull(!document.body.classList.contains("fullmap")); toast(document.body.classList.contains("fullmap") ? t("mFull") : t("mPanel")); };
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input, textarea, select")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "f" || e.key === "F") { e.preventDefault(); $("#full").click(); }
+    else if (e.key === "Escape" && document.body.classList.contains("fullmap")) setFull(false);
+  });
   if (innerWidth > 760) { $("#panel").classList.remove("min"); syncTools(); }
 
   /* ---------- start ---------- */
