@@ -35,6 +35,8 @@
       jokaNote: "Wards 142, 143 and 144 were formed from Joka in 2012. No open map has their separate lines yet, so they are shown here as one area. They were formed after the 2011 Census, so there are no Census figures for them.",
       census: "2011 Census", pop: "people", dens: "per km²", lit: "literacy", sex: "women per 1,000 men",
       censusNote: "Census of India 2011, as cited on each ward's Wikipedia page.",
+      rank: (r, n) => `rank ${r} of ${n}`, rankNote: () => "Rank 1 is the highest among the wards with Census figures.",
+      nbrs: "Neighbouring wards", nbrsNote: "Wards that share a border with this one. Tap one to open it.",
       places: "Mapped public places", edu: "schools & colleges", health: "hospitals & clinics", parks: "parks",
       placesNote: "As mapped in OpenStreetMap, which is incomplete in Kolkata. Turn on the pin button to see them.",
       wardsList: "Wards", share: "Share", print: "Print ward sheet", wiki: "Wikipedia",
@@ -68,6 +70,8 @@
       jokaNote: "১৪২, ১৪৩ ও ১৪৪ নম্বর ওয়ার্ড ২০১২ সালে জোকা থেকে তৈরি হয়। এদের আলাদা সীমানার কোনও উন্মুক্ত ম্যাপ এখনও নেই, তাই এখানে তিনটিকে একসঙ্গে দেখানো হয়েছে। এগুলি ২০১১ জনগণনার পরে তৈরি, তাই জনগণনার তথ্য নেই।",
       census: "২০১১ জনগণনা", pop: "জন", dens: "প্রতি বর্গকিমি", lit: "সাক্ষরতা", sex: "প্রতি ১,০০০ পুরুষে মহিলা",
       censusNote: "ভারতের জনগণনা ২০১১, প্রতিটি ওয়ার্ডের উইকিপিডিয়া পাতায় উদ্ধৃত।",
+      rank: (r, n) => `${n}-এর মধ্যে ${r}`, rankNote: () => "জনগণনার তথ্য আছে এমন ওয়ার্ডগুলির মধ্যে ১ মানে সবচেয়ে বেশি।",
+      nbrs: "পাশের ওয়ার্ড", nbrsNote: "যে ওয়ার্ডগুলির সঙ্গে এই ওয়ার্ডের সীমানা মেলে। খুলতে ট্যাপ করুন।",
       places: "ম্যাপে চিহ্নিত জনপরিষেবা", edu: "স্কুল ও কলেজ", health: "হাসপাতাল ও ক্লিনিক", parks: "পার্ক",
       placesNote: "ওপেনস্ট্রিটম্যাপে যা চিহ্নিত আছে; কলকাতায় তা অসম্পূর্ণ। দেখতে পিন বোতাম চালু করুন।",
       wardsList: "ওয়ার্ড", share: "শেয়ার", print: "ওয়ার্ড শিট প্রিন্ট", wiki: "উইকিপিডিয়া",
@@ -140,7 +144,24 @@
   const load = (f) => fetch("data/" + f).then((r) => r.json());
   // the map needs only the ward shapes to draw; everything else loads alongside
   const core = Promise.all(["wards144.geojson","boroughs.geojson","labels.geojson","city.geojson"].map(load))
-    .then(([w,b,l,c]) => Object.assign(data, { wards:w, boroughs:b, labels:l, city:c }));
+    .then(([w,b,l,c]) => { Object.assign(data, { wards:w, boroughs:b, labels:l, city:c }); derive(w); });
+
+  // ranks by Census figure, and neighbours: wards that share at least two boundary points
+  const ranks = {}, nbrs = {};
+  function derive(w) {
+    for (const k of ["pop", "density", "literacy"]) {
+      const has = w.features.filter((f) => f.properties[k] != null && f.properties[k] !== "");
+      has.sort((a, b) => b.properties[k] - a.properties[k]);
+      ranks[k] = { n: has.length, of: new Map(has.map((f, i) => [f.id, i + 1])) };
+    }
+    const own = new Map(), key = (c) => c[0].toFixed(4) + "," + c[1].toFixed(4);
+    w.features.forEach((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates)
+      .forEach((p) => p.forEach((r) => r.forEach((c) => { const k = key(c); if (!own.has(k)) own.set(k, new Set()); own.get(k).add(f.id); }))));
+    const shared = {};
+    for (const s of own.values()) if (s.size > 1) for (const a of s) for (const b of s) if (a !== b) {
+      shared[a] = shared[a] || new Map(); shared[a].set(b, (shared[a].get(b) || 0) + 1); }
+    for (const a in shared) nbrs[a] = [...shared[a]].filter(([, n]) => n >= 2).map(([b]) => b).sort((x, y) => x - y);
+  }
   const extra = Promise.all(["places.geojson","schedule209.json","search.json","wardinfo.json"].map(load))
     .then(([p,s,x,i]) => { Object.assign(data, { places:p, s209:s, search:x, info:i });
       if (map.getSource("places")) map.getSource("places").setData(p);
@@ -205,10 +226,17 @@
     if (!map.getLayer("building-3d")) {
       map.addLayer({ id: "kwm-3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 13,
         layout: { visibility: tilted ? "visible" : "none" },
-        paint: { "fill-extrusion-color": dark ? "#3a2c20" : "#dcc9a6",
+        paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 9],
+                   0, dark ? "#6e5944" : "#ebdfc8", 20, dark ? "#a3876a" : "#dac6a2", 60, dark ? "#d9bd94" : "#bf9d72"],
                  "fill-extrusion-height": ["coalesce", ["get", "render_height"], 9],
-                 "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": .85 } }, before);
+                 "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": .92,
+                 "fill-extrusion-vertical-gradient": true } }, before);
     }
+    // afternoon sun from the south-west, and a hazy sky at the horizon when the map is tilted
+    try { map.setLight({ anchor: "map", position: [1.4, 210, 40], color: dark ? "#ffe6c4" : "#ffffff", intensity: dark ? .5 : .35 }); } catch {}
+    try { map.setSky({ "sky-color": dark ? "#1b1611" : "#c9dde3", "horizon-color": dark ? "#5b4737" : "#f4ecdc",
+                       "fog-color": dark ? "#2b221b" : "#efe6d4", "sky-horizon-blend": .6, "horizon-fog-blend": .6,
+                       "fog-ground-blend": .5, "atmosphere-blend": 0 }); } catch {}
     map.addLayer({ id: "kwm-places", type: "circle", source: "places", minzoom: 12,
       layout: { visibility: showPlaces ? "visible" : "none" },
       paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 7],
@@ -298,13 +326,20 @@
     const count = (c) => inWard.filter((x) => x.properties.cat === c).length;
     const bw = data.wards.features.filter((x) => x.properties.borough === p.borough).map((x) => num(x.properties.label));
     const wiki = (n) => `https://en.wikipedia.org/wiki/Ward_No._${n},_Kolkata_Municipal_Corporation`;
+    const rk = (k) => ranks[k] && ranks[k].of.has(f.id) ? `<em class="rank">${t("rank")(num(ranks[k].of.get(f.id)), num(ranks[k].n))}</em>` : "";
+    const nb = (nbrs[f.id] || []).map((id) => data.wards.features.find((x) => x.id === id)).filter(Boolean);
+    const nbHtml = nb.length ? `
+      <h3>${t("nbrs")}</h3>
+      <div class="chips">${nb.map((x) => `<button class="chip nb" data-id="${x.id}"><i style="background:${BCOL[ROMAN.indexOf(x.properties.borough)]}"></i>${t("ward")} ${num(x.properties.joka ? "142–144" : x.properties.ward)}</button>`).join("")}</div>
+      <p class="muted small">${t("nbrsNote")}</p>` : "";
     const cen = p.pop ? `
       <h3>${t("census")}</h3>
       <div class="stats">
-        <div class="stat"><b>${fmt(p.pop)}</b><span>${t("pop")}</span></div>
-        <div class="stat"><b>${fmt(p.density)}</b><span>${t("pop")} ${t("dens")}</span></div>
-        <div class="stat"><b>${p.literacy ? num(p.literacy) + "%" : "—"}</b><span>${t("lit")}</span></div>
+        <div class="stat"><b>${fmt(p.pop)}</b><span>${t("pop")}</span>${rk("pop")}</div>
+        <div class="stat"><b>${fmt(p.density)}</b><span>${t("pop")} ${t("dens")}</span>${rk("density")}</div>
+        <div class="stat"><b>${p.literacy ? num(p.literacy) + "%" : "—"}</b><span>${t("lit")}</span>${rk("literacy")}</div>
       </div>
+      ${ranks.pop ? `<p class="muted small">${t("rankNote")(num(ranks.pop.n))}</p>` : ""}
       ${p.sexratio ? `<p class="small">${num(p.sexratio)} ${t("sex")}</p>` : ""}
       <p class="muted small">${t("censusNote")}</p>` : "";
     el.className = "";
@@ -318,6 +353,7 @@
       ${p.joka ? `<div class="notice">${t("jokaNote")}</div>` : ""}
       ${civic(p)}
       ${cen}
+      ${nbHtml}
       <h3>${t("places")}</h3>
       <div class="stats">
         <div class="stat"><b>${num(count("Education"))}</b><span>${t("edu")}</span></div>
@@ -335,6 +371,7 @@
       </div>`;
     $("#share").onclick = share;
     $("#print").onclick = () => printSheet(f);
+    el.querySelectorAll(".nb").forEach((b) => (b.onclick = () => select(data.wards.features.find((x) => x.id === +b.dataset.id))));
   }
 
   function civic(p) {
@@ -398,15 +435,27 @@
   }
 
   /* ---------- map interaction ---------- */
+  const tip = document.createElement("div"); tip.id = "hovertip"; tip.hidden = true; document.body.appendChild(tip);
+  const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
   map.on("mousemove", "kwm-ward-fill", (e) => {
     const id = e.features[0].id;
+    if (canHover) {
+      const p = e.features[0].properties, inf = data.info && data.info[String(p.ward)];
+      const hood = inf && inf.neighbourhoods ? inf.neighbourhoods.split(/[,;(]/)[0].trim() : "";
+      tip.innerHTML = `<b>${t("ward")} ${num(p.joka ? "142–144" : p.ward)}</b> · ${t("borough")} ${p.borough}${hood ? `<span>${esc(hood)}</span>` : ""}`;
+      const r = map.getCanvas().getBoundingClientRect();
+      tip.style.left = Math.min(r.left + e.point.x + 14, innerWidth - 240) + "px"; tip.style.top = (r.top + e.point.y + 16) + "px";
+      tip.hidden = false;
+    }
     if (hovered !== id) {
       if (hovered != null) map.setFeatureState({ source: "wards", id: hovered }, { hover: false });
       hovered = id; map.setFeatureState({ source: "wards", id }, { hover: true });
     }
     map.getCanvas().style.cursor = "pointer";
   });
+  map.on("movestart", () => (tip.hidden = true));
   map.on("mouseleave", "kwm-ward-fill", () => {
+    tip.hidden = true;
     if (hovered != null) map.setFeatureState({ source: "wards", id: hovered }, { hover: false });
     hovered = null; map.getCanvas().style.cursor = "";
   });
