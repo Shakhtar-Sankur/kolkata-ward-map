@@ -17,7 +17,7 @@
   const BASE = {
     background: ["#efe5cf", "#2b221b"], water: ["#b7cbc3", "#2f4f4c"], waterway: ["#9fbab1", "#3f6460"],
     park: ["#d5dbb8", "#34402a"], wood: ["#cfd8b0", "#324029"], residential: ["#ebdfc6", "#30261e"],
-    building: ["#e2d3b6", "#41342a"], road: ["#fbf6ea", "#6a5747"], casing: ["#dccaa6", "#3a2e25"],
+    building: ["#e2d3b6", "#3a2e25"], road: ["#fbf6ea", "#4f4136"], casing: ["#dccaa6", "#30261f"],
     rail: ["#b8a284", "#8a7560"], label: ["#6b5340", "#e3d2b8"], halo: ["#f4ecdb", "#2b221b"],
   };
   const $ = (s) => document.querySelector(s);
@@ -148,12 +148,14 @@
   const ready = Promise.all([core, extra]);
 
   const labelExpr = () => (lang === "bn" ? ["get", "label_bn"] : ["get", "label"]);
-  function firstSymbol() { return (map.getStyle().layers.find((l) => l.type === "symbol") || {}).id; }
+  // first label layer that sits above every road and building layer (the dark style has a water label near the bottom)
+  function firstSymbol() { const L = map.getStyle().layers; let last = -1; L.forEach((l, i) => { if (l.type !== "symbol") last = i; });
+    return (L.slice(last + 1).find((l) => l.type === "symbol") || {}).id; }
   function boroughColor() { const m = ["match", ["get", "borough"]]; ROMAN.forEach((r, i) => m.push(r, BCOL[i])); m.push("#888"); return m; }
   const densColor = () => ["case", ["has", "density"], ["interpolate", ["linear"], ["get", "density"], ...DENS], "#cccccc"];
   function fillColor() { return showDensity ? densColor() : boroughColor(); }
   function fillOpacity(dark) {
-    const base = showDensity ? .62 : (dark ? .24 : .11);
+    const base = showDensity ? .62 : (dark ? .17 : .11);
     return ["case", ["boolean", ["feature-state", "sel"], false], showDensity ? .8 : (dark ? .45 : .38),
                     ["boolean", ["feature-state", "multi"], false], showDensity ? .8 : (dark ? .40 : .34),
                     ["boolean", ["feature-state", "hover"], false], showDensity ? .74 : (dark ? .30 : .26), base];
