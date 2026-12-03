@@ -44,12 +44,13 @@
       fire: "Fire Reach", vengine: "Fire engine", vtender: "Small tender", vbike: "Fire bike",
       fLong: "need a 30–90 m hose", fBeyond: "beyond 90 m of hose", fDrive: "min typical drive", fLanes: "lanes too narrow",
       fWater: "typical distance to water", fGreen: "parks and woods", fWaterA: "of water",
-      fOf: (n, k, h) => `Based on the ${n} buildings on the open map in this ward (${k} per km²); ${h} of them have a mapped height.`,
-      fRank: (r, n) => `rank ${r} of ${n}`, fRankNote: (n) => `Rank 1 has the largest share of buildings a fire engine cannot get within 30 m of, among the ${n} wards with at least 200 mapped buildings.`,
+      fOf: (n, k, a, h, sh) => `Based on ${n} buildings (${k} per km²): ${a} of them traced by machine from satellite images where the open map had none. Heights: ${h} mapped, ${sh} satellite estimates.`,
+      fThin: "Streets here are thinly mapped for so many buildings, so some hose runs may really be shorter than shown. This ward is not ranked until its lanes are mapped.",
+      fRank: (r, n) => `rank ${r} of ${n}`, fRankNote: (n) => `Rank 1 has the largest share of buildings a fire engine cannot get within 30 m of, among the ${n} wards whose streets are mapped well enough to compare.`,
       fSparse: "Few buildings are mapped in this ward, so these figures say little about it yet.",
-      f3d: "See this ward in 3D", fNote: "Measured in Mohanagar on OpenStreetMap (2 December 2026): every lane's clear width between the mapped walls. Drive times are from the 7 fire stations on the open map, so they are upper limits. For planning only, not a safety certificate.",
-      fireOn: (v) => `Fire Reach · ${v}`, fireOff: "Borough colours", flgHead: "Share of mapped buildings it cannot get within 30 m of",
-      flgNone: "Grey: fewer than 200 buildings mapped",
+      f3d: "See this ward in 3D", fNote: "Measured in Mohanagar on OpenStreetMap (2 December 2026), filled in with machine-traced buildings from Google and Microsoft: every lane's clear width between the walls. Drive times are from the 7 fire stations on the open map, so they are upper limits. For planning only, not a safety certificate.",
+      fireOn: (v) => `Fire Reach · ${v}`, fireOff: "Borough colours", flgHead: "Share of buildings it cannot get within 30 m of",
+      flgNone: "Grey: streets too thinly mapped to compare",
       fSheet: (v) => `Fire Reach (${v})`, fSheetRow: (a, b, d, l) => `${a} need a 30–90 m hose, ${b} beyond 90 m; typical drive ${d} min; ${l} lanes too narrow`,
       wardsList: "Wards", share: "Share", print: "Print ward sheet", wiki: "Wikipedia",
       copied: "Link copied", locating: "Finding your location…", noLoc: "Location is not available on this device",
@@ -89,12 +90,13 @@
       fire: "দমকলের নাগাল", vengine: "দমকলের গাড়ি", vtender: "ছোট টেন্ডার", vbike: "ফায়ার বাইক",
       fLong: "৩০–৯০ মিটার হোস লাগবে", fBeyond: "৯০ মিটারের বেশি হোস", fDrive: "মিনিট, সাধারণ সময়", fLanes: "খুব সরু গলি",
       fWater: "জলের সাধারণ দূরত্ব", fGreen: "পার্ক ও বাগান", fWaterA: "জলাশয়",
-      fOf: (n, k, h) => `এই ওয়ার্ডে উন্মুক্ত মানচিত্রের ${n}টি বাড়ির ভিত্তিতে (প্রতি বর্গকিমিতে ${k}টি); তার মধ্যে ${h}টির উচ্চতা মানচিত্রে আছে।`,
-      fRank: (r, n) => `${n}টির মধ্যে ${r} নম্বর`, fRankNote: (n) => `অন্তত ২০০টি বাড়ি মানচিত্রে আছে এমন ${n}টি ওয়ার্ডের মধ্যে, ১ নম্বর ওয়ার্ডে সবচেয়ে বেশি অংশের বাড়ির ৩০ মিটারের মধ্যে দমকলের গাড়ি পৌঁছোতে পারে না।`,
+      fOf: (n, k, a, h, sh) => `${n}টি বাড়ির ভিত্তিতে (প্রতি বর্গকিমিতে ${k}টি): তার মধ্যে ${a}টি উন্মুক্ত মানচিত্রে না থাকায় উপগ্রহচিত্র থেকে যন্ত্রে আঁকা। উচ্চতা: ${h}টি মাপা, ${sh}টি উপগ্রহ থেকে অনুমান।`,
+      fThin: "এত বাড়ির তুলনায় এখানে মানচিত্রে রাস্তা কম, তাই কিছু হোসের দূরত্ব আসলে দেখানোর চেয়ে কম হতে পারে। গলিগুলি মানচিত্রে না আসা পর্যন্ত এই ওয়ার্ডের র‍্যাঙ্ক দেওয়া হয়নি।",
+      fRank: (r, n) => `${n}টির মধ্যে ${r} নম্বর`, fRankNote: (n) => `রাস্তা যথেষ্ট মানচিত্রে আছে এমন ${n}টি ওয়ার্ডের মধ্যে, ১ নম্বর ওয়ার্ডে সবচেয়ে বেশি অংশের বাড়ির ৩০ মিটারের মধ্যে দমকলের গাড়ি পৌঁছোতে পারে না।`,
       fSparse: "এই ওয়ার্ডে মানচিত্রে খুব কম বাড়ি আছে, তাই এই সংখ্যাগুলি এখনও বেশি কিছু বলে না।",
-      f3d: "এই ওয়ার্ড ৩ডি-তে দেখুন", fNote: "মহানগর-এ OpenStreetMap (২ ডিসেম্বর ২০২৬) থেকে মাপা: মানচিত্রের দেওয়ালের মাঝে প্রতিটি গলির ফাঁকা চওড়া। পৌঁছোনোর সময় উন্মুক্ত মানচিত্রের ৭টি দমকল কেন্দ্র থেকে, তাই সর্বোচ্চ সীমা। শুধু পরিকল্পনার জন্য, নিরাপত্তা শংসাপত্র নয়।",
-      fireOn: (v) => `দমকলের নাগাল · ${v}`, fireOff: "বরো অনুযায়ী রং", flgHead: "মানচিত্রের যে অংশের বাড়ির ৩০ মিটারের মধ্যে গাড়ি পৌঁছোয় না",
-      flgNone: "ধূসর: মানচিত্রে ২০০-র কম বাড়ি",
+      f3d: "এই ওয়ার্ড ৩ডি-তে দেখুন", fNote: "মহানগর-এ OpenStreetMap (২ ডিসেম্বর ২০২৬) ও Google ও Microsoft-এর যন্ত্রে আঁকা বাড়ি থেকে মাপা: দেওয়ালের মাঝে প্রতিটি গলির ফাঁকা চওড়া। পৌঁছোনোর সময় উন্মুক্ত মানচিত্রের ৭টি দমকল কেন্দ্র থেকে, তাই সর্বোচ্চ সীমা। শুধু পরিকল্পনার জন্য, নিরাপত্তা শংসাপত্র নয়।",
+      fireOn: (v) => `দমকলের নাগাল · ${v}`, fireOff: "বরো অনুযায়ী রং", flgHead: "যে অংশের বাড়ির ৩০ মিটারের মধ্যে গাড়ি পৌঁছোয় না",
+      flgNone: "ধূসর: তুলনার জন্য রাস্তা যথেষ্ট মানচিত্রে নেই",
       fSheet: (v) => `দমকলের নাগাল (${v})`, fSheetRow: (a, b, d, l) => `${a}টি বাড়িতে ৩০–৯০ মিটার হোস, ${b}টিতে ৯০ মিটারের বেশি; সাধারণ সময় ${d} মিনিট; ${l}টি খুব সরু গলি`,
       wardsList: "ওয়ার্ড", share: "শেয়ার", print: "ওয়ার্ড শিট প্রিন্ট", wiki: "উইকিপিডিয়া",
       copied: "লিংক কপি হয়েছে", locating: "আপনার অবস্থান খোঁজা হচ্ছে…", noLoc: "এই ডিভাইসে অবস্থান পাওয়া যাচ্ছে না",
@@ -190,7 +192,7 @@
   const extra = Promise.all(["places.geojson","schedule209.json","search.json","wardinfo.json","firereach.json"].map(load))
     .then(([p,s,x,i,fr]) => { Object.assign(data, { places:p, s209:s, search:x, info:i, fire:fr });
       core.then(() => { for (const f of data.wards.features) { const r = fr.wards[String(f.properties.ward)];
-        if (r && r.buildings >= fr.meta.min_buildings_for_rank) for (const v of VEHS) if (r[v]) f.properties["fire_" + v] = Math.round((r[v][0] + r[v][1]) / r.buildings * 1000) / 10; }
+        if (r && r.buildings >= fr.meta.min_buildings_for_rank && !r.streets_thin) for (const v of VEHS) if (r[v]) f.properties["fire_" + v] = Math.round((r[v][0] + r[v][1]) / r.buildings * 1000) / 10; }
         if (map.getSource("wards")) map.getSource("wards").setData(data.wards); });
       if (map.getSource("places")) map.getSource("places").setData(p);
       if (selected != null) renderCard(data.wards.features.find((f) => f.id === selected)); });
@@ -427,8 +429,8 @@
         <div class="stat blue"><b>${r.water_m != null ? fmt(r.water_m) + " m" : "—"}</b><span>${t("fWater")}</span></div>
         <div class="stat green"><b>${num(r.green_ha)} ha</b><span>${t("fGreen")}<br>${num(r.water_ha)} ha ${t("fWaterA")}</span></div>
       </div>
-      <p class="small">${t("fOf")(fmt(r.buildings), fmt(r.per_km2), fmt(r.heights))}</p>
-      ${r.buildings < meta.min_buildings_for_rank ? `<div class="notice">${t("fSparse")}</div>` : ""}
+      <p class="small">${t("fOf")(fmt(r.buildings), fmt(r.per_km2), fmt(r.machine || 0), fmt(r.heights), fmt(r.sat_heights || 0))}</p>
+      ${r.streets_thin ? `<div class="notice">${t("fThin")}</div>` : r.buildings < meta.min_buildings_for_rank ? `<div class="notice">${t("fSparse")}</div>` : ""}
       ${veh === "engine" && r.rank ? `<p class="muted small">${t("fRankNote")(num(meta.ranked))}</p>` : ""}
       <a class="btn primary three" target="_blank" rel="noopener" href="${MOHANAGAR}#view=16.2/${lat}/${lon}/-20/60">${t("f3d")} →</a>
       <p class="muted small">${t("fNote")}</p>`;
