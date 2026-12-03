@@ -60,6 +60,8 @@
   </div>
   <button id="density" title="Population density" aria-label="Show population density" aria-pressed="false">
     <svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg></button>
+  <button id="fireview" title="Fire Reach" aria-label="Show Fire Reach by ward" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.6-5.8-4-8.2-.6 2-1.6 3-3 3.6.3-2.9-.8-5.9-3.4-7.6.2 3.3-1.6 5.4-2.9 7.3A8 8 0 0 0 5 15.2C5 19.2 8 22 12 22z"/></svg></button>
   <button id="layers" title="Public places" aria-label="Show public places" aria-pressed="false">
     <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg></button>
   <button id="full" title="Full map (F)" aria-label="Hide the panel and show the full map" aria-pressed="false">
@@ -105,6 +107,7 @@
       <li><b>Street search:</b> every named street in OpenStreetMap, with the wards it runs through.</li>
       <li><b>Boroughs:</b> the Corporation's borough–ward table.</li>
       <li><b>209-ward schedule:</b> text of the State's notification of 11 September 2026.</li>
+      <li><b>Fire Reach:</b> from <a href="https://shakhtar-sankur.github.io/Mohanagar/" target="_blank" rel="noopener">Mohanagar</a>, measured on OpenStreetMap (2 December 2026). Every lane's clear width between the mapped walls is measured on a GPU; then, for a fire engine (needs 3.0 m), a small tender (2.5 m) and a fire bike (1.5 m), each building gets the hose run from the nearest point the vehicle can reach and the drive from the nearest of the 7 fire stations on the open map. Buildings missing from the open map make lanes look wider, so wards with few mapped buildings are not ranked. For planning only, not a safety certificate.</li>
       <li><b>Map:</b> MapLibre GL, OpenFreeMap vector tiles, address search by Photon (komoot).</li>
     </ul>
     <h3>Download</h3>
@@ -113,6 +116,8 @@
       <a href="data/boroughs.geojson" download>Boroughs (GeoJSON)</a>
       <a href="data/wards144.csv" download>Ward list with Census figures (CSV)</a>
       <a href="data/schedule209.json" download>209-ward schedule (JSON)</a>
+      <a href="data/firereach.csv" download>Fire Reach by ward (CSV)</a>
+      <a href="data/firereach.json" download>Fire Reach by ward (JSON)</a>
     </p>
     <p class="muted small">Open source. Made in Kolkata by <a href="https://shakhtar-sankur.github.io" target="_blank" rel="noopener">Sankur Kundu</a>.</p>
       </div>
@@ -126,6 +131,7 @@
       <li><b>পাড়া, নির্বাচনী কেন্দ্র, থানা ও সীমানার বিবরণ:</b> প্রতিটি ওয়ার্ডের উইকিপিডিয়া পাতা অনুযায়ী।</li>
       <li><b>রাস্তা, শহরের সীমানা ও জনপরিষেবা:</b> © ওপেনস্ট্রিটম্যাপ অবদানকারীরা (ODbL), ৩০ নভেম্বর ২০২৬-এ নেওয়া। জনপরিষেবার তালিকা কলকাতায় অসম্পূর্ণ।</li>
       <li><b>২০৯ ওয়ার্ডের তালিকা:</b> ১১ সেপ্টেম্বর ২০২৬-এর রাজ্য সরকারের বিজ্ঞপ্তির পাঠ।</li>
+      <li><b>দমকলের নাগাল:</b> <a href="https://shakhtar-sankur.github.io/Mohanagar/" target="_blank" rel="noopener">মহানগর</a> থেকে, OpenStreetMap (২ ডিসেম্বর ২০২৬) অনুযায়ী মাপা। মানচিত্রের দেওয়ালের মাঝে প্রতিটি গলির ফাঁকা চওড়া জিপিইউ-তে মাপা হয়; তারপর দমকলের গাড়ি (৩.০ মিটার লাগে), ছোট টেন্ডার (২.৫ মিটার) ও ফায়ার বাইকের (১.৫ মিটার) জন্য প্রতিটি বাড়িতে গাড়ি যেখানে পৌঁছোয় সেখান থেকে হোসের দূরত্ব, আর উন্মুক্ত মানচিত্রের ৭টি দমকল কেন্দ্রের নিকটতমটি থেকে সময়। মানচিত্রে না থাকা বাড়ির জন্য গলি চওড়া দেখায়, তাই কম বাড়ি থাকা ওয়ার্ডের র‍্যাঙ্ক দেওয়া হয়নি। শুধু পরিকল্পনার জন্য, নিরাপত্তা শংসাপত্র নয়।</li>
     </ul>
     <h3>ডাউনলোড</h3>
     <p class="dl">
@@ -133,6 +139,8 @@
       <a href="data/boroughs.geojson" download>বরো (GeoJSON)</a>
       <a href="data/wards144.csv" download>জনগণনা-সহ ওয়ার্ড তালিকা (CSV)</a>
       <a href="data/schedule209.json" download>২০৯ ওয়ার্ডের তালিকা (JSON)</a>
+      <a href="data/firereach.csv" download>ওয়ার্ড অনুযায়ী দমকলের নাগাল (CSV)</a>
+      <a href="data/firereach.json" download>ওয়ার্ড অনুযায়ী দমকলের নাগাল (JSON)</a>
     </p>
     <p class="muted small">ওপেন সোর্স। কলকাতায় তৈরি, <a href="https://shakhtar-sankur.github.io" target="_blank" rel="noopener">শংকর কুণ্ডু</a>।</p>
     </div>

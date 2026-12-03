@@ -177,3 +177,13 @@ body.fullmap #full svg path{d:path("M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5")}
 #suggest .t-assembly,#suggest .t-loksabha{background:#7c4a6b}#suggest .t-police{background:#3f4f8a}#suggest .t-place{background:#1f4a3a}#suggest .t-coord{background:#7a6350}
 #suggest .t-new{background:#a98236}#suggest .t-outside{background:#b9a99a}
 @media (max-width:760px){.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{display:none}}
+
+/* Fire Reach */
+.seg.veh{display:flex;gap:4px;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:3px;margin:6px 0 10px}
+.seg.veh button{flex:1;border:0;background:transparent;color:var(--muted);font-family:inherit;font-weight:600;font-size:13px;line-height:1;padding:8px 6px;border-radius:8px;cursor:pointer}
+.seg.veh button[aria-pressed="true"]{background:var(--panel-solid);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.firebar{display:flex;height:9px;border-radius:5px;overflow:hidden;background:var(--chip);margin:2px 0 6px}
+.firebar i{display:block;height:100%}.firebar .g{background:#4f9a6a}.firebar .a{background:#e0a03c}.firebar .r{background:#b8402a}
+.stat.amber{border-top-color:#e0a03c}.stat.red{border-top-color:#b8402a}.stat.blue{border-top-color:#3f7fae}.stat.green{border-top-color:#4f9a6a}
+.btn.three{display:block;text-align:center;margin:10px 0 6px;font-weight:600}
+.legend .small{font-size:11.5px;color:var(--muted);margin-top:3px;max-width:230px}

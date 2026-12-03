@@ -12,6 +12,8 @@
   const BCOL = ["#b5532f","#c9962b","#6f8f5a","#2f5d4a","#3f4f8a","#7c4a6b","#8f3b2e","#2f7a78",
                 "#b8862b","#7a7a3a","#a4572a","#50708f","#b4626a","#4f7550","#7a5a3c","#6e2f3f"];
   const PCOL = { Education:"#3f4f8a", Health:"#a8432a", Safety:"#2b1d14", Civic:"#a98236", Market:"#c9962b", Park:"#2f5d4a" };
+  // share of a ward's mapped buildings a vehicle cannot get within 30 m of, in per cent
+  const FIRE = [0, "#f3ead2", 3, "#efcf9f", 6, "#e3a06b", 10, "#c9663f", 15, "#a03a24", 20, "#6b1d12"];
   const DENS = [0, "#f6ecd6", 10000, "#ecd2a8", 20000, "#dfae78", 40000, "#c9814f", 60000, "#a8532f", 90000, "#6e2a17"];
   // paper-toned basemap: [light, dark] colours for each kind of base layer
   const BASE = {
@@ -39,6 +41,16 @@
       nbrs: "Neighbouring wards", nbrsNote: "Wards that share a border with this one. Tap one to open it.",
       places: "Mapped public places", edu: "schools & colleges", health: "hospitals & clinics", parks: "parks",
       placesNote: "As mapped in OpenStreetMap, which is incomplete in Kolkata. Turn on the pin button to see them.",
+      fire: "Fire Reach", vengine: "Fire engine", vtender: "Small tender", vbike: "Fire bike",
+      fLong: "need a 30–90 m hose", fBeyond: "beyond 90 m of hose", fDrive: "min typical drive", fLanes: "lanes too narrow",
+      fWater: "typical distance to water", fGreen: "parks and woods", fWaterA: "of water",
+      fOf: (n, k, h) => `Based on the ${n} buildings on the open map in this ward (${k} per km²); ${h} of them have a mapped height.`,
+      fRank: (r, n) => `rank ${r} of ${n}`, fRankNote: (n) => `Rank 1 has the largest share of buildings a fire engine cannot get within 30 m of, among the ${n} wards with at least 200 mapped buildings.`,
+      fSparse: "Few buildings are mapped in this ward, so these figures say little about it yet.",
+      f3d: "See this ward in 3D", fNote: "Measured in Mohanagar on OpenStreetMap (2 December 2026): every lane's clear width between the mapped walls. Drive times are from the 7 fire stations on the open map, so they are upper limits. For planning only, not a safety certificate.",
+      fireOn: (v) => `Fire Reach · ${v}`, fireOff: "Borough colours", flgHead: "Share of mapped buildings it cannot get within 30 m of",
+      flgNone: "Grey: fewer than 200 buildings mapped",
+      fSheet: (v) => `Fire Reach (${v})`, fSheetRow: (a, b, d, l) => `${a} need a 30–90 m hose, ${b} beyond 90 m; typical drive ${d} min; ${l} lanes too narrow`,
       wardsList: "Wards", share: "Share", print: "Print ward sheet", wiki: "Wikipedia",
       copied: "Link copied", locating: "Finding your location…", noLoc: "Location is not available on this device",
       locFail: "Could not get your location", outside: "That place is outside the Kolkata Municipal Corporation area",
@@ -74,6 +86,16 @@
       nbrs: "পাশের ওয়ার্ড", nbrsNote: "যে ওয়ার্ডগুলির সঙ্গে এই ওয়ার্ডের সীমানা মেলে। খুলতে ট্যাপ করুন।",
       places: "ম্যাপে চিহ্নিত জনপরিষেবা", edu: "স্কুল ও কলেজ", health: "হাসপাতাল ও ক্লিনিক", parks: "পার্ক",
       placesNote: "ওপেনস্ট্রিটম্যাপে যা চিহ্নিত আছে; কলকাতায় তা অসম্পূর্ণ। দেখতে পিন বোতাম চালু করুন।",
+      fire: "দমকলের নাগাল", vengine: "দমকলের গাড়ি", vtender: "ছোট টেন্ডার", vbike: "ফায়ার বাইক",
+      fLong: "৩০–৯০ মিটার হোস লাগবে", fBeyond: "৯০ মিটারের বেশি হোস", fDrive: "মিনিট, সাধারণ সময়", fLanes: "খুব সরু গলি",
+      fWater: "জলের সাধারণ দূরত্ব", fGreen: "পার্ক ও বাগান", fWaterA: "জলাশয়",
+      fOf: (n, k, h) => `এই ওয়ার্ডে উন্মুক্ত মানচিত্রের ${n}টি বাড়ির ভিত্তিতে (প্রতি বর্গকিমিতে ${k}টি); তার মধ্যে ${h}টির উচ্চতা মানচিত্রে আছে।`,
+      fRank: (r, n) => `${n}টির মধ্যে ${r} নম্বর`, fRankNote: (n) => `অন্তত ২০০টি বাড়ি মানচিত্রে আছে এমন ${n}টি ওয়ার্ডের মধ্যে, ১ নম্বর ওয়ার্ডে সবচেয়ে বেশি অংশের বাড়ির ৩০ মিটারের মধ্যে দমকলের গাড়ি পৌঁছোতে পারে না।`,
+      fSparse: "এই ওয়ার্ডে মানচিত্রে খুব কম বাড়ি আছে, তাই এই সংখ্যাগুলি এখনও বেশি কিছু বলে না।",
+      f3d: "এই ওয়ার্ড ৩ডি-তে দেখুন", fNote: "মহানগর-এ OpenStreetMap (২ ডিসেম্বর ২০২৬) থেকে মাপা: মানচিত্রের দেওয়ালের মাঝে প্রতিটি গলির ফাঁকা চওড়া। পৌঁছোনোর সময় উন্মুক্ত মানচিত্রের ৭টি দমকল কেন্দ্র থেকে, তাই সর্বোচ্চ সীমা। শুধু পরিকল্পনার জন্য, নিরাপত্তা শংসাপত্র নয়।",
+      fireOn: (v) => `দমকলের নাগাল · ${v}`, fireOff: "বরো অনুযায়ী রং", flgHead: "মানচিত্রের যে অংশের বাড়ির ৩০ মিটারের মধ্যে গাড়ি পৌঁছোয় না",
+      flgNone: "ধূসর: মানচিত্রে ২০০-র কম বাড়ি",
+      fSheet: (v) => `দমকলের নাগাল (${v})`, fSheetRow: (a, b, d, l) => `${a}টি বাড়িতে ৩০–৯০ মিটার হোস, ${b}টিতে ৯০ মিটারের বেশি; সাধারণ সময় ${d} মিনিট; ${l}টি খুব সরু গলি`,
       wardsList: "ওয়ার্ড", share: "শেয়ার", print: "ওয়ার্ড শিট প্রিন্ট", wiki: "উইকিপিডিয়া",
       copied: "লিংক কপি হয়েছে", locating: "আপনার অবস্থান খোঁজা হচ্ছে…", noLoc: "এই ডিভাইসে অবস্থান পাওয়া যাচ্ছে না",
       locFail: "অবস্থান পাওয়া গেল না", outside: "জায়গাটি কলকাতা পুরসভা এলাকার বাইরে",
@@ -126,7 +148,10 @@
   /* ---------- state & map ---------- */
   const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
   let theme = store.get("kwm-theme") || "light";  // the paper map is the default; dark only when chosen
-  let tilted = false, showPlaces = false, showDensity = false, selected = null, hovered = null;
+  let tilted = false, showPlaces = false, showDensity = false, showFire = false, selected = null, hovered = null;
+  const VEHS = ["engine", "tender", "bike"];
+  let veh = VEHS.includes(store.get("kwm-veh")) ? store.get("kwm-veh") : "engine";
+  const MOHANAGAR = "https://shakhtar-sankur.github.io/Mohanagar/";
   const data = {};
   document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
 
@@ -162,8 +187,11 @@
       shared[a] = shared[a] || new Map(); shared[a].set(b, (shared[a].get(b) || 0) + 1); }
     for (const a in shared) nbrs[a] = [...shared[a]].filter(([, n]) => n >= 2).map(([b]) => b).sort((x, y) => x - y);
   }
-  const extra = Promise.all(["places.geojson","schedule209.json","search.json","wardinfo.json"].map(load))
-    .then(([p,s,x,i]) => { Object.assign(data, { places:p, s209:s, search:x, info:i });
+  const extra = Promise.all(["places.geojson","schedule209.json","search.json","wardinfo.json","firereach.json"].map(load))
+    .then(([p,s,x,i,fr]) => { Object.assign(data, { places:p, s209:s, search:x, info:i, fire:fr });
+      core.then(() => { for (const f of data.wards.features) { const r = fr.wards[String(f.properties.ward)];
+        if (r && r.buildings >= fr.meta.min_buildings_for_rank) for (const v of VEHS) if (r[v]) f.properties["fire_" + v] = Math.round((r[v][0] + r[v][1]) / r.buildings * 1000) / 10; }
+        if (map.getSource("wards")) map.getSource("wards").setData(data.wards); });
       if (map.getSource("places")) map.getSource("places").setData(p);
       if (selected != null) renderCard(data.wards.features.find((f) => f.id === selected)); });
   const ready = Promise.all([core, extra]);
@@ -174,12 +202,13 @@
     return (L.slice(last + 1).find((l) => l.type === "symbol") || {}).id; }
   function boroughColor() { const m = ["match", ["get", "borough"]]; ROMAN.forEach((r, i) => m.push(r, BCOL[i])); m.push("#888"); return m; }
   const densColor = () => ["case", ["has", "density"], ["interpolate", ["linear"], ["get", "density"], ...DENS], "#cccccc"];
-  function fillColor() { return showDensity ? densColor() : boroughColor(); }
+  const fireColor = () => ["case", ["has", "fire_" + veh], ["interpolate", ["linear"], ["get", "fire_" + veh], ...FIRE], "#cccccc"];
+  function fillColor() { return showFire ? fireColor() : showDensity ? densColor() : boroughColor(); }
   function fillOpacity(dark) {
-    const base = showDensity ? .62 : (dark ? .17 : .11);
-    return ["case", ["boolean", ["feature-state", "sel"], false], showDensity ? .8 : (dark ? .45 : .38),
-                    ["boolean", ["feature-state", "multi"], false], showDensity ? .8 : (dark ? .40 : .34),
-                    ["boolean", ["feature-state", "hover"], false], showDensity ? .74 : (dark ? .30 : .26), base];
+    const ch = showDensity || showFire, base = ch ? .62 : (dark ? .17 : .11);
+    return ["case", ["boolean", ["feature-state", "sel"], false], ch ? .8 : (dark ? .45 : .38),
+                    ["boolean", ["feature-state", "multi"], false], ch ? .8 : (dark ? .40 : .34),
+                    ["boolean", ["feature-state", "hover"], false], ch ? .74 : (dark ? .30 : .26), base];
   }
 
   function paintBase(dark) {
@@ -353,6 +382,7 @@
       ${p.joka ? `<div class="notice">${t("jokaNote")}</div>` : ""}
       ${civic(p)}
       ${cen}
+      ${fireHtml(p)}
       ${nbHtml}
       <h3>${t("places")}</h3>
       <div class="stats">
@@ -372,6 +402,42 @@
     $("#share").onclick = share;
     $("#print").onclick = () => printSheet(f);
     el.querySelectorAll(".nb").forEach((b) => (b.onclick = () => select(data.wards.features.find((x) => x.id === +b.dataset.id))));
+    el.querySelectorAll(".veh button").forEach((b) => (b.onclick = () => setVeh(b.dataset.v)));
+  }
+
+  /* ---------- Fire Reach, from Mohanagar ---------- */
+  function fireHtml(p) {
+    const r = data.fire && data.fire.wards[String(p.ward)];
+    if (!r || !r[veh]) return "";
+    const [long, beyond, drive, lanes] = r[veh], meta = data.fire.meta;
+    const share = r.buildings ? Math.round((long + beyond) / r.buildings * 1000) / 10 : 0;
+    const rank = veh === "engine" && r.rank ? `<em class="rank">${t("fRank")(num(r.rank), num(meta.ranked))}</em>` : "";
+    const [lon, lat] = r.at;
+    return `
+      <h3>${t("fire")}</h3>
+      <div class="seg veh" role="group" aria-label="${t("fire")}">${VEHS.map((v) => `<button data-v="${v}" aria-pressed="${v === veh}">${t("v" + v)}</button>`).join("")}</div>
+      <div class="firebar" title="${num(share)}%"><i class="g" style="width:${100 - share}%"></i><i class="a" style="width:${r.buildings ? long / r.buildings * 100 : 0}%"></i><i class="r" style="width:${r.buildings ? beyond / r.buildings * 100 : 0}%"></i></div>
+      <div class="stats">
+        <div class="stat amber"><b>${fmt(long)}</b><span>${t("fLong")}</span>${rank}</div>
+        <div class="stat red"><b>${fmt(beyond)}</b><span>${t("fBeyond")}</span></div>
+        <div class="stat"><b>${fmt(lanes)}</b><span>${t("fLanes")}</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>${num(drive)}</b><span>${t("fDrive")}</span></div>
+        <div class="stat blue"><b>${r.water_m != null ? fmt(r.water_m) + " m" : "—"}</b><span>${t("fWater")}</span></div>
+        <div class="stat green"><b>${num(r.green_ha)} ha</b><span>${t("fGreen")}<br>${num(r.water_ha)} ha ${t("fWaterA")}</span></div>
+      </div>
+      <p class="small">${t("fOf")(fmt(r.buildings), fmt(r.per_km2), fmt(r.heights))}</p>
+      ${r.buildings < meta.min_buildings_for_rank ? `<div class="notice">${t("fSparse")}</div>` : ""}
+      ${veh === "engine" && r.rank ? `<p class="muted small">${t("fRankNote")(num(meta.ranked))}</p>` : ""}
+      <a class="btn primary three" target="_blank" rel="noopener" href="${MOHANAGAR}#view=16.2/${lat}/${lon}/-20/60">${t("f3d")} →</a>
+      <p class="muted small">${t("fNote")}</p>`;
+  }
+  function setVeh(v) {
+    veh = v; store.set("kwm-veh", v);
+    if (selected != null) renderCard(data.wards.features.find((f) => f.id === selected));
+    if (showFire && map.getLayer("kwm-ward-fill")) map.setPaintProperty("kwm-ward-fill", "fill-color", fillColor());
+    renderLegend();
   }
 
   function civic(p) {
@@ -410,6 +476,10 @@
         ...(p.pop ? [[`${t("census")}: ${t("pop")}`, Number(p.pop).toLocaleString("en-IN")],
                      [`${t("pop")} ${t("dens")}`, Number(p.density).toLocaleString("en-IN")],
                      [t("lit"), p.literacy ? p.literacy + "%" : "—"]] : []),
+        ...(() => { const r = data.fire && data.fire.wards[String(p.ward)]; if (!r || !r[veh]) return [];
+          const [a, b, d, l] = r[veh];
+          return [[t("fSheet")(t("v" + veh)), t("fSheetRow")(Number(a).toLocaleString("en-IN"), Number(b).toLocaleString("en-IN"), d, l)],
+                  [t("fWater"), r.water_m != null ? r.water_m + " m" : "—"]]; })(),
       ];
       w.document.write(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>Ward ${esc(p.label)} · Kolkata Ward Map</title>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Tiro+Bangla&display=swap">
@@ -513,8 +583,18 @@
     if (map.getLayer("kwm-places")) map.setLayoutProperty("kwm-places", "visibility", showPlaces ? "visible" : "none");
     toast(showPlaces ? t("placesOn") : t("placesOff"));
   };
+  $("#fireview").onclick = () => {
+    showFire = !showFire; if (showFire) { showDensity = false; $("#density").setAttribute("aria-pressed", false); }
+    $("#fireview").setAttribute("aria-pressed", showFire);
+    if (map.getLayer("kwm-ward-fill")) {
+      map.setPaintProperty("kwm-ward-fill", "fill-color", fillColor());
+      map.setPaintProperty("kwm-ward-fill", "fill-opacity", fillOpacity(theme === "dark"));
+    }
+    renderLegend();
+    toast(showFire ? t("fireOn")(t("v" + veh)) : t("fireOff"));
+  };
   $("#density").onclick = () => {
-    showDensity = !showDensity;
+    showDensity = !showDensity; if (showDensity) { showFire = false; $("#fireview").setAttribute("aria-pressed", false); }
     $("#density").setAttribute("aria-pressed", showDensity);
     if (map.getLayer("kwm-ward-fill")) {
       map.setPaintProperty("kwm-ward-fill", "fill-color", fillColor());
@@ -525,7 +605,12 @@
   };
   function renderLegend() {
     const el = $("#legend");
-    el.hidden = !showDensity;
+    el.hidden = !showDensity && !showFire;
+    if (showFire) {
+      el.innerHTML = `<b>${t("fireOn")(t("v" + veh))}</b><div class="small">${t("flgHead")}</div><div class="ramp">${FIRE.filter((_, i) => i % 2 === 1).map((c) => `<i style="background:${c}"></i>`).join("")}</div>
+        <div class="ends"><span>${num("0%")}</span><span>${num("20%+")}</span></div><div class="ends"><span>${t("flgNone")}</span></div>`;
+      return;
+    }
     if (!showDensity) return;
     const stops = DENS.filter((_, i) => i % 2 === 1);
     el.innerHTML = `<b>${t("densOn")}</b><div class="ramp">${stops.map((c) => `<i style="background:${c}"></i>`).join("")}</div>
