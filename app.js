@@ -48,7 +48,7 @@
       fThin: "Streets here are thinly mapped for so many buildings, so some hose runs may really be shorter than shown. This ward is not ranked until its lanes are mapped.",
       fRank: (r, n) => `rank ${r} of ${n}`, fRankNote: (n) => `Rank 1 has the largest share of buildings a fire engine cannot get within 30 m of, among the ${n} wards whose streets are mapped well enough to compare.`,
       fSparse: "Few buildings are mapped in this ward, so these figures say little about it yet.",
-      f3d: "See this ward in 3D", fNote: "Measured in Mohanagar on OpenStreetMap (2 December 2026), filled in with machine-traced buildings from Google and Microsoft: every lane's clear width between the walls. Drive times are from the 7 fire stations on the open map, so they are upper limits. For planning only, not a safety certificate.",
+      f3d: "Open this ward in Mohanagar 3D", fNote: "Measured in Mohanagar on OpenStreetMap (2 December 2026), filled in with machine-traced buildings from Google and Microsoft: every lane's clear width between the walls. Drive times are from the 7 fire stations on the open map, so they are upper limits. For planning only, not a safety certificate.",
       fireOn: (v) => `Fire Reach · ${v}`, fireOff: "Borough colours", flgHead: "Share of buildings it cannot get within 30 m of",
       flgNone: "Grey: streets too thinly mapped to compare",
       fSheet: (v) => `Fire Reach (${v})`, fSheetRow: (a, b, d, l) => `${a} need a 30–90 m hose, ${b} beyond 90 m; typical drive ${d} min; ${l} lanes too narrow`,
@@ -94,7 +94,7 @@
       fThin: "এত বাড়ির তুলনায় এখানে মানচিত্রে রাস্তা কম, তাই কিছু হোসের দূরত্ব আসলে দেখানোর চেয়ে কম হতে পারে। গলিগুলি মানচিত্রে না আসা পর্যন্ত এই ওয়ার্ডের র‍্যাঙ্ক দেওয়া হয়নি।",
       fRank: (r, n) => `${n}টির মধ্যে ${r} নম্বর`, fRankNote: (n) => `রাস্তা যথেষ্ট মানচিত্রে আছে এমন ${n}টি ওয়ার্ডের মধ্যে, ১ নম্বর ওয়ার্ডে সবচেয়ে বেশি অংশের বাড়ির ৩০ মিটারের মধ্যে দমকলের গাড়ি পৌঁছোতে পারে না।`,
       fSparse: "এই ওয়ার্ডে মানচিত্রে খুব কম বাড়ি আছে, তাই এই সংখ্যাগুলি এখনও বেশি কিছু বলে না।",
-      f3d: "এই ওয়ার্ড ৩ডি-তে দেখুন", fNote: "মহানগর-এ OpenStreetMap (২ ডিসেম্বর ২০২৬) ও Google ও Microsoft-এর যন্ত্রে আঁকা বাড়ি থেকে মাপা: দেওয়ালের মাঝে প্রতিটি গলির ফাঁকা চওড়া। পৌঁছোনোর সময় উন্মুক্ত মানচিত্রের ৭টি দমকল কেন্দ্র থেকে, তাই সর্বোচ্চ সীমা। শুধু পরিকল্পনার জন্য, নিরাপত্তা শংসাপত্র নয়।",
+      f3d: "এই ওয়ার্ড মহানগর ৩ডি-তে খুলুন", fNote: "মহানগর-এ OpenStreetMap (২ ডিসেম্বর ২০২৬) ও Google ও Microsoft-এর যন্ত্রে আঁকা বাড়ি থেকে মাপা: দেওয়ালের মাঝে প্রতিটি গলির ফাঁকা চওড়া। পৌঁছোনোর সময় উন্মুক্ত মানচিত্রের ৭টি দমকল কেন্দ্র থেকে, তাই সর্বোচ্চ সীমা। শুধু পরিকল্পনার জন্য, নিরাপত্তা শংসাপত্র নয়।",
       fireOn: (v) => `দমকলের নাগাল · ${v}`, fireOff: "বরো অনুযায়ী রং", flgHead: "যে অংশের বাড়ির ৩০ মিটারের মধ্যে গাড়ি পৌঁছোয় না",
       flgNone: "ধূসর: তুলনার জন্য রাস্তা যথেষ্ট মানচিত্রে নেই",
       fSheet: (v) => `দমকলের নাগাল (${v})`, fSheetRow: (a, b, d, l) => `${a}টি বাড়িতে ৩০–৯০ মিটার হোস, ${b}টিতে ৯০ মিটারের বেশি; সাধারণ সময় ${d} মিনিট; ${l}টি খুব সরু গলি`,
@@ -414,7 +414,6 @@
     const [long, beyond, drive, lanes] = r[veh], meta = data.fire.meta;
     const share = r.buildings ? Math.round((long + beyond) / r.buildings * 1000) / 10 : 0;
     const rank = veh === "engine" && r.rank ? `<em class="rank">${t("fRank")(num(r.rank), num(meta.ranked))}</em>` : "";
-    const [lon, lat] = r.at;
     return `
       <h3>${t("fire")}</h3>
       <div class="seg veh" role="group" aria-label="${t("fire")}">${VEHS.map((v) => `<button data-v="${v}" aria-pressed="${v === veh}">${t("v" + v)}</button>`).join("")}</div>
@@ -432,7 +431,7 @@
       <p class="small">${t("fOf")(fmt(r.buildings), fmt(r.per_km2), fmt(r.machine || 0), fmt(r.heights), fmt(r.sat_heights || 0))}</p>
       ${r.streets_thin ? `<div class="notice">${t("fThin")}</div>` : r.buildings < meta.min_buildings_for_rank ? `<div class="notice">${t("fSparse")}</div>` : ""}
       ${veh === "engine" && r.rank ? `<p class="muted small">${t("fRankNote")(num(meta.ranked))}</p>` : ""}
-      <a class="btn primary three" target="_blank" rel="noopener" href="${MOHANAGAR}#view=16.2/${lat}/${lon}/-20/60">${t("f3d")} →</a>
+      <a class="btn primary three" target="_blank" rel="noopener" href="${MOHANAGAR}#ward=${p.ward}">${t("f3d")} →</a>
       <p class="muted small">${t("fNote")}</p>`;
   }
   function setVeh(v) {
@@ -551,6 +550,9 @@
     if (animate) { map.easeTo({ pitch: on ? 55 : 0, bearing: on ? -17 : 0, zoom: on ? Math.max(map.getZoom(), 15) : map.getZoom(), duration: 900 }); toast(t("m3d")); }
   }
   $("#tilt").onclick = () => set3D(!tilted);
+  // the same ward in Mohanagar, the 3D city: its buildings, lanes and Fire Reach
+  $("#to3d").onclick = () => { const f = selected != null && data.wards.features.find((x) => x.id === selected);
+    window.open(MOHANAGAR + (f ? `#ward=${f.properties.ward}` : ""), "_blank", "noopener"); };
   const MODE_ICON = {"light": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg>", "detail": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z\"/><path d=\"M9 4v14M15 6v14\"/></svg>", "dark": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z\"/></svg>"};
   function syncModes() {
     $("#theme").innerHTML = MODE_ICON[theme];
